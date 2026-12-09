@@ -346,13 +346,17 @@ def resolve_role_key(raw_role: str | None) -> str:
             return key
     if "data" in cleaned:
         return "data-analyst"
+    if "qa" in cleaned or "quality" in cleaned or "test" in cleaned:
+        return "qa-test-engineer"
+    if "java" in cleaned and "javascript" not in cleaned:
+        return "java-developer"
     if "python" in cleaned:
         return "python-developer"
-    if "qa" in cleaned or "test" in cleaned:
-        return "qa-test-engineer"
-    if "java" in cleaned:
-        return "java-developer"
-    if "market" in cleaned:
+    if "frontend" in cleaned or "front-end" in cleaned or "react" in cleaned:
+        return "software-developer"
+    if "backend" in cleaned or "back-end" in cleaned:
+        return "python-developer"
+    if "market" in cleaned or "seo" in cleaned:
         return "digital-marketing"
     if "mech" in cleaned:
         return "core-mechanical"
@@ -360,6 +364,6 @@ def resolve_role_key(raw_role: str | None) -> str:
         return "core-civil"
     if "elec" in cleaned:
         return "core-electrical"
-    if "sales" in cleaned or "bda" in cleaned:
+    if "sales" in cleaned or "bda" in cleaned or "business development" in cleaned:
         return "sales-bda"
     return "software-developer"

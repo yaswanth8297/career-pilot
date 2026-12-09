@@ -63,50 +63,93 @@ _CHAT_CACHE: Dict[str, Tuple[str, float]] = {}
 _CACHE_TTL_SEC = 3600.0
 
 
+_BRANCH_PATTERNS = (
+    ("CSE", re.compile(r"\b(?:cse|c\.s\.e\.?|computer science(?: and engineering)?)\b", re.IGNORECASE)),
+    (
+        "IT",
+        re.compile(
+            r"(?:\binformation\s+technology\b|\bi\.t\.\b|"
+            r"\b(?:b\.?tech|b\.?e\.?|branch|dept|department|stream|studying|student|from|in)\s+it\b|"
+            r"\bit\s+(?:branch|dept|department|stream|student|engineering|1st|2nd|3rd|4th|first|second|third|fourth|final)\b)",
+            re.IGNORECASE,
+        ),
+    ),
+    ("Mechanical", re.compile(r"\b(?:mech|mechanical(?:\s+engineering)?)\b", re.IGNORECASE)),
+    ("Civil", re.compile(r"\bcivil(?:\s+engineering)?\b", re.IGNORECASE)),
+    ("ECE", re.compile(r"\b(?:ece|electronics(?:\s+and\s+communication)?)\b", re.IGNORECASE)),
+    ("EEE", re.compile(r"\b(?:eee|electrical(?:\s+and\s+electronics|\s+engineering)?)\b", re.IGNORECASE)),
+    ("BCA", re.compile(r"\bbca\b", re.IGNORECASE)),
+    ("BBA", re.compile(r"\bbba\b", re.IGNORECASE)),
+)
+
+_YEAR_PATTERNS = (
+    ("1", re.compile(r"\b(?:1st\s*(?:year|yr)|first\s*year|year\s*1)\b", re.IGNORECASE)),
+    ("2", re.compile(r"\b(?:2nd\s*(?:year|yr)|second\s*year|year\s*2)\b", re.IGNORECASE)),
+    ("3", re.compile(r"\b(?:3rd\s*(?:year|yr)|third\s*year|year\s*3)\b", re.IGNORECASE)),
+    ("4", re.compile(r"\b(?:4th\s*(?:year|yr)|fourth\s*year|final\s*year|year\s*4)\b", re.IGNORECASE)),
+)
+
+_ROLE_PATTERNS = (
+    ("Data Analyst", re.compile(r"\b(?:data\s+analyst|data\s+analytics|business\s+analyst|power\s*bi|tableau)\b", re.IGNORECASE)),
+    ("Python Developer", re.compile(r"\b(?:python\s+(?:developer|dev|engineer|backend)|django|fastapi|flask)\b", re.IGNORECASE)),
+    ("Java Developer", re.compile(r"\b(?:java\s+(?:developer|dev|engineer|backend)|spring\s*boot|hibernate)\b", re.IGNORECASE)),
+    ("Frontend Developer", re.compile(r"\b(?:front[\s-]?end(?:\s+(?:developer|dev|engineer))?|react\s+(?:developer|engineer)|ui\s+developer)\b", re.IGNORECASE)),
+    ("Backend Developer", re.compile(r"\b(?:back[\s-]?end(?:\s+(?:developer|dev|engineer))?|api\s+developer)\b", re.IGNORECASE)),
+    ("QA / Test Engineer", re.compile(r"\b(?:qa\s*(?:engineer|analyst|tester)?|test\s+engineer|software\s+tester|quality\s+assurance|selenium|automation\s+testing)\b", re.IGNORECASE)),
+    ("Digital Marketing", re.compile(r"\b(?:digital\s+marketing|seo|google\s+ads|meta\s+ads|performance\s+marketing|social\s+media\s+marketing)\b", re.IGNORECASE)),
+    ("Sales / BDA", re.compile(r"\b(?:sales|business\s+development|bda|inside\s+sales|b2b\s+sales)\b", re.IGNORECASE)),
+    ("Mechanical Engineering", re.compile(r"\b(?:mechanical\s+(?:engineer|engineering)|solidworks|thermodynamics|cad\s+design)\b", re.IGNORECASE)),
+    ("Civil Engineering", re.compile(r"\b(?:civil\s+(?:engineer|engineering)|structural\s+engineer|staad\.?pro|rcc)\b", re.IGNORECASE)),
+    ("Electrical Engineering", re.compile(r"\b(?:electrical\s+(?:engineer|engineering)|power\s+systems|plc|scada)\b", re.IGNORECASE)),
+    ("Software Developer", re.compile(r"\b(?:software\s+(?:developer|engineer)|full[\s-]?stack|web\s+developer|sde)\b", re.IGNORECASE)),
+)
+
+
 def _infer_profile_from_message(
     session_id: str, user_text: str, incoming_profile: Dict[str, Any] | None
 ) -> Dict[str, Any]:
-    """Extract branch, year, and target role signals from conversational text."""
-    existing = get_profile(session_id) or incoming_profile or {
+    """Extract branch, year, and target role signals from contextual conversational text."""
+    existing = get_profile(session_id)
+    has_existing = bool(
+        (existing and existing.get("targetRole"))
+        or (incoming_profile and incoming_profile.get("targetRole"))
+    )
+    base = existing or incoming_profile or {
         "branch": "CSE",
         "year": "3",
         "skills": ["Python", "JavaScript", "SQL"],
         "careerGoal": "Software Developer",
         "targetRole": "Software Developer",
     }
-    updated = dict(existing)
-    lower = user_text.lower()
+    updated = dict(base)
+    text = user_text.strip()
 
-    if "cse" in lower or "computer science" in lower:
-        updated["branch"] = "CSE"
-    elif "information tech" in lower or re.search(r"\bit\b", lower):
-        updated["branch"] = "IT"
-    elif "mech" in lower:
-        updated["branch"] = "Mechanical"
-    elif "civil" in lower:
-        updated["branch"] = "Civil"
-    elif "ece" in lower or "electronics" in lower:
-        updated["branch"] = "ECE"
-    elif "eee" in lower or "electrical" in lower:
-        updated["branch"] = "EEE"
+    for branch_name, pattern in _BRANCH_PATTERNS:
+        if pattern.search(text):
+            updated["branch"] = branch_name
+            break
 
-    if any(k in lower for k in ("1st year", "first year", "1st yr")):
-        updated["year"] = "1"
-    elif any(k in lower for k in ("2nd year", "second year", "2nd yr")):
-        updated["year"] = "2"
-    elif any(k in lower for k in ("3rd year", "third year", "3rd yr")):
-        updated["year"] = "3"
-    elif any(k in lower for k in ("4th year", "final year", "4th yr")):
-        updated["year"] = "4"
+    for yr, pattern in _YEAR_PATTERNS:
+        if pattern.search(text):
+            updated["year"] = yr
+            break
 
-    if "data analyst" in lower or "data analytics" in lower:
-        updated["targetRole"] = "Data Analyst"
-    elif any(k in lower for k in ("full stack", "web dev", "frontend", "software dev", "sde")):
-        updated["targetRole"] = "Software Developer"
-    elif "python" in lower:
-        updated["targetRole"] = "Python Developer"
-    elif "qa" in lower or "test" in lower:
-        updated["targetRole"] = "QA / Test Engineer"
+    inferred_role = None
+    for role_label, pattern in _ROLE_PATTERNS:
+        if pattern.search(text):
+            inferred_role = role_label
+            break
+
+    # Fall back to single-word Python/Java mention only when no existing role or clearly targeting it
+    if not inferred_role and not has_existing:
+        if re.search(r"\bpython\b", text, re.IGNORECASE):
+            inferred_role = "Python Developer"
+        elif re.search(r"\bjava\b", text, re.IGNORECASE):
+            inferred_role = "Java Developer"
+
+    if inferred_role:
+        updated["targetRole"] = inferred_role
+        updated["careerGoal"] = inferred_role
 
     return save_profile(session_id, updated)
 
@@ -367,7 +410,7 @@ def api_jobs():
     profile = state["profile"] or {}
 
     target_role = body.get("targetRole") or profile.get("targetRole") or "software-developer"
-    user_skills = body.get("userSkills") or profile.get("skills") or ["JavaScript", "Python", "SQL"]
+    user_skills = body.get("userSkills") if "userSkills" in body else (profile.get("skills") or [])
     job_type = body.get("jobType", "all")
     remote_only = bool(body.get("remoteOnly", False))
 

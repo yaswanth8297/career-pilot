@@ -54,7 +54,7 @@
       <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>
       <span>90-Day Roadmap</span>
       {% if state.roadmap %}
-        <span class="cp-utab-count tabular-nums">12</span>
+        <span class="cp-utab-count tabular-nums">{{ state.roadmap.totalDays or 90 }}d</span>
       {% endif %}
     </button>
     <button type="button" class="cp-utab-btn" data-dash-tab="jobs">
@@ -105,18 +105,18 @@
         <div>
           <div class="font-mono text-ink-subtle" style="font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;">ROADMAP SEQUENCE</div>
           <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2.6rem; line-height:1.1; margin-top:0.45rem; color:var(--text-primary);">
-            {{ "12 Wks" if state.roadmap else "Pending" }}
+            {{ (state.roadmap.totalDays ~ " Days") if state.roadmap and state.roadmap.totalDays else "Pending" }}
           </div>
           <p class="text-ink-muted" style="font-size:0.84rem; margin-top:0.4rem;">
             {% if state.roadmap %}
-              Grounded with vetted free tutorials.
+              12 weeks + 6-day final sprint · {{ state.roadmap.dailyCommitment or "1–2 hrs/day" }} ({{ state.roadmap.progressPercent or 0 }}% done).
             {% else %}
-              12-week skill sequence tailored to your target role.
+              90-day skill sequence tailored to your target role &amp; year.
             {% endif %}
           </p>
         </div>
         <a href="{{ url_for('pages.chat_page', intent='roadmap') }}" class="cp-pill-outline cp-btn-sm" style="width:100%;">
-          {{ "Explore Weeks 1–12" if state.roadmap else "Build Custom Roadmap" }}
+          {{ "Explore 90-Day Plan" if state.roadmap else "Build Custom Roadmap" }}
         </a>
       </div>
 
@@ -248,14 +248,19 @@
   <!-- Tab 3: 90-Day Roadmap -->
   <section id="dash-pane-roadmap" class="hidden" style="display:flex; flex-direction:column; gap:1.15rem;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-      <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">90-Day Roadmap</h2>
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">90-Day Roadmap</h2>
+        {% if state.roadmap %}
+          <span class="cp-badge cp-badge-pass font-mono">{{ state.roadmap.totalDays or 90 }} Days · {{ state.roadmap.progressPercent or 0 }}% Done</span>
+        {% endif %}
+      </div>
       <a href="{{ url_for('pages.chat_page', intent='roadmap') }}" class="cp-pill-brand cp-btn-sm">Regenerate Roadmap</a>
     </div>
     {% if not state.roadmap %}
       <div class="cp-empty-dashed">
         <div style="font-weight:600; font-size:1.05rem;">No 90-Day Roadmap yet</div>
         <p class="text-ink-muted" style="font-size:0.88rem; max-width:28rem;">
-          Tell your Co-Pilot your target role to build a 12-week sequence.
+          Tell your Co-Pilot your target role to build a personalized 90-day sequence.
         </p>
         <a href="{{ url_for('pages.chat_page', intent='roadmap') }}" class="cp-pill-cta cp-btn-sm">Generate 90-Day Roadmap</a>
       </div>
@@ -265,7 +270,7 @@
           <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
             <div style="display:flex; flex-direction:column; gap:0.55rem;">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                <span class="font-mono text-ink-subtle" style="font-size:11px; text-transform:uppercase;">Week {{ wk.weekNumber }} · {{ wk.phase }}</span>
+                <span class="font-mono text-ink-subtle" style="font-size:11px; text-transform:uppercase;">{{ wk.label or ("Week " ~ wk.weekNumber) }}{% if wk.dayRange %} ({{ wk.dayRange }}){% endif %} · {{ wk.phase }}</span>
                 {% if wk.isLocked %}
                   <span class="cp-badge cp-badge-warn">Locked</span>
                 {% elif wk.weekNumber <= 2 %}
@@ -295,7 +300,7 @@
                 <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
               </a>
             {% else %}
-              <button type="button" class="cp-pill-outline cp-btn-sm" data-open-reg>Unlock Week {{ wk.weekNumber }}</button>
+              <button type="button" class="cp-pill-outline cp-btn-sm" data-open-reg>Unlock {{ wk.label or ("Week " ~ wk.weekNumber) }}</button>
             {% endif %}
           </div>
         {% endfor %}

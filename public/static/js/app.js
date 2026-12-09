@@ -187,7 +187,16 @@
         '<a href="/dashboard" class="cp-user-pill">' +
         '<svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' +
         '<span class="cp-user-pill-name">' + escapeHtml(state.user.name || 'Student') + '</span>' +
-        '</a>';
+        '</a>' +
+        '<button type="button" id="nav-logout-btn" class="cp-pill-outline cp-btn-sm" data-logout-btn>Logout</button>';
+    } else {
+      slot.innerHTML =
+        '<button type="button" class="cp-save-pill" data-open-reg>' +
+        '<span>SAVE PROGRESS</span>' +
+        '<span class="cp-save-pill-dot" aria-hidden="true">' +
+        '<svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+        '</span>' +
+        '</button>';
     }
   }
 
@@ -361,11 +370,13 @@
 
         const tasksHtml = (wk.tasks || [])
           .map(function (t) {
+            const mins = Number(t.estMinutes || 45);
+            const durLabel = mins >= 60 ? (Number((mins / 60).toFixed(1)) + 'h') : (mins + 'm');
             return (
               '<label style="display:flex; align-items:center; gap:0.55rem; padding:0.45rem 0.6rem; border-radius:6px; background:var(--surface-card); border:1px solid var(--border-subtle); font-size:12px; cursor:pointer;">' +
               '<input type="checkbox" class="cp-chat-task-cb" data-week="' + escapeHtml(wk.weekNumber) + '" data-task="' + escapeHtml(t.id) + '" ' + (t.completed ? 'checked' : '') + ' style="accent-color:var(--accent-brand);" />' +
               '<span style="flex:1; ' + (t.completed ? 'text-decoration:line-through; opacity:0.58;' : '') + '">' + escapeHtml(t.title) + '</span>' +
-              '<span class="font-mono text-ink-subtle tabular-nums" style="font-size:10px;">' + escapeHtml(t.estMinutes || 45) + 'm</span>' +
+              '<span class="font-mono text-ink-subtle tabular-nums" style="font-size:10px;">' + escapeHtml(durLabel) + '</span>' +
               '</label>'
             );
           })
@@ -375,7 +386,7 @@
           '<div class="cp-subcard" style="display:flex; flex-direction:column; gap:0.65rem;">' +
           '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">' +
           '<div>' +
-          '<span class="font-mono text-brand-ink" style="font-size:10px; font-weight:600; text-transform:uppercase;">WEEK ' + escapeHtml(wk.weekNumber) + '</span>' +
+          '<span class="font-mono text-brand-ink" style="font-size:10px; font-weight:600; text-transform:uppercase;">' + escapeHtml(wk.label || ('WEEK ' + wk.weekNumber)) + (wk.dayRange ? ' · ' + escapeHtml(wk.dayRange) : '') + '</span>' +
           '<h4 style="font-size:13.5px; font-weight:600;">' + escapeHtml(wk.title) + '</h4>' +
           '</div>' +
           '<span class="cp-badge" style="font-size:10px;">' + escapeHtml(wk.phase) + '</span>' +
@@ -421,8 +432,8 @@
       '<div class="cp-rich-card-body cp-rich-card-scroll">' + weeksHtml + '</div>' +
       '<div class="cp-rich-card-foot">' +
       (hasLocked
-        ? '<span class="text-ink-muted" style="font-size:12px;">Weeks 3–12 locked for guest preview</span><button type="button" data-open-reg class="cp-pill-brand cp-btn-sm">Unlock All 12 Weeks →</button>'
-        : '<span class="text-ink-muted" style="font-size:12px;">All 12 weeks unlocked</span><a href="/dashboard?tab=roadmap" class="cp-pill-outline cp-btn-sm">Open in My Space</a>') +
+        ? '<span class="text-ink-muted" style="font-size:12px;">Weeks 3–12 &amp; Final Sprint locked for guest preview</span><button type="button" data-open-reg class="cp-pill-brand cp-btn-sm">Unlock 90-Day Plan →</button>'
+        : '<span class="text-ink-muted" style="font-size:12px;">Full 90-day plan unlocked</span><a href="/dashboard?tab=roadmap" class="cp-pill-outline cp-btn-sm">Open in My Space</a>') +
       '</div>' +
       '</div>'
     );
@@ -1726,6 +1737,26 @@
       const regTrigger = e.target.closest('[data-open-reg]');
       if (regTrigger) {
         openDialog('reg-dialog');
+        return;
+      }
+      const logoutTrigger = e.target.closest('[data-logout-btn]');
+      if (logoutTrigger) {
+        logoutTrigger.disabled = true;
+        apiJson('/api/auth/logout', { method: 'POST' })
+          .then(function () {
+            showToast('Logged out successfully.');
+            if (window.location.pathname === '/dashboard' || window.location.pathname === '/admin') {
+              window.location.href = '/';
+              return;
+            }
+            return refreshState();
+          })
+          .catch(function (err) {
+            showToast(err && err.message ? err.message : 'Logout failed.');
+          })
+          .finally(function () {
+            if (logoutTrigger) logoutTrigger.disabled = false;
+          });
         return;
       }
       const closeTrigger = e.target.closest('[data-close-dialog]');

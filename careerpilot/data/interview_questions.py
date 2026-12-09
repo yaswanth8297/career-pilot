@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Dict, List
 
+from careerpilot.data.role_templates import ROLE_TEMPLATES, resolve_role_key
+
 
 INTERVIEW_QUESTIONS: List[Dict] = [
     {
@@ -119,6 +121,14 @@ INTERVIEW_QUESTIONS: List[Dict] = [
         "sampleIdealAnswer": "Implicit Wait applies globally across all element lookups throughout the driver session. Explicit Wait is applied on a specific element until an ExpectedCondition (like elementToBeClickable or visibilityOfElement) is met.",
     },
     {
+        "id": "q-qa-03",
+        "role": "qa-test-engineer",
+        "category": "Technical",
+        "question": "What is the difference between Smoke Testing and Regression Testing, and how do you test REST APIs with Postman?",
+        "expectedKeywords": ["Build verification", "Critical paths", "Existing features", "Status codes", "Response body", "Assertions"],
+        "sampleIdealAnswer": "Smoke testing checks whether core flows work on a new build before deeper QA. Regression testing ensures recent changes did not break existing features. In Postman, I validate HTTP status codes, JSON schema/fields, auth headers, and edge-case payloads.",
+    },
+    {
         "id": "q-java-01",
         "role": "java-developer",
         "category": "Technical",
@@ -135,12 +145,36 @@ INTERVIEW_QUESTIONS: List[Dict] = [
         "sampleIdealAnswer": "IoC transfers object creation responsibility to the Spring ApplicationContext container. Dependency Injection supplies dependencies from the outside, making code loosely coupled and easy to unit test using mocks.",
     },
     {
+        "id": "q-java-03",
+        "role": "java-developer",
+        "category": "Technical",
+        "question": "What is the difference between Checked and Unchecked exceptions in Java, and how do ACID properties protect database transactions?",
+        "expectedKeywords": ["Compile-time", "RuntimeException", "Atomicity", "Consistency", "Isolation", "Durability"],
+        "sampleIdealAnswer": "Checked exceptions (like IOException) are verified at compile time and must be caught or declared, while unchecked exceptions extend RuntimeException. ACID ensures transactions are Atomic (all-or-nothing), Consistent, Isolated across concurrent sessions, and Durable once committed.",
+    },
+    {
         "id": "q-core-01",
         "role": "core-mechanical",
         "category": "Technical",
         "question": "What is the physical meaning of Yield Strength and Ultimate Tensile Strength on a Stress-Strain curve?",
         "expectedKeywords": ["Elastic limit", "Plastic deformation", "Permanent set", "Maximum load", "Necking"],
         "sampleIdealAnswer": "Yield strength is the stress point beyond which the material undergoes permanent plastic deformation. UTS is the maximum nominal engineering stress the material can endure before necking and fracture.",
+    },
+    {
+        "id": "q-mech-02",
+        "role": "core-mechanical",
+        "category": "Technical",
+        "question": "How do the Otto cycle and Diesel cycle differ in heat addition and compression ratio?",
+        "expectedKeywords": ["Constant volume", "Constant pressure", "Spark ignition", "Compression ignition", "Thermal efficiency"],
+        "sampleIdealAnswer": "The Otto cycle (petrol engines) adds heat at constant volume with a spark plug and lower compression ratio to avoid knocking. The Diesel cycle compresses air to a much higher ratio and adds heat at nearly constant pressure via fuel injection.",
+    },
+    {
+        "id": "q-mech-03",
+        "role": "core-mechanical",
+        "category": "Technical",
+        "question": "Why is GD&T important in CAD drawings, and how do you validate an assembly using FEA?",
+        "expectedKeywords": ["Geometric tolerances", "Datum", "Fit and function", "Mesh", "Boundary conditions", "Factor of safety"],
+        "sampleIdealAnswer": "GD&T defines allowable geometric variation relative to datum planes so parts assemble reliably while avoiding overly tight machining costs. In FEA, I simplify geometry, assign material properties, apply realistic loads and boundary constraints, refine mesh near stress risers, and verify the factor of safety.",
     },
     {
         "id": "q-core-02",
@@ -151,12 +185,44 @@ INTERVIEW_QUESTIONS: List[Dict] = [
         "sampleIdealAnswer": "The slump test checks the batch workability and consistency of fresh concrete before pouring. A standard cone is filled in layers, tamped, and lifted; the drop in height measures whether the water-cement ratio is optimal.",
     },
     {
+        "id": "q-civil-02",
+        "role": "core-civil",
+        "category": "Technical",
+        "question": "What is the relationship between Bending Moment and Shear Force diagrams, and where does maximum bending occur?",
+        "expectedKeywords": ["Zero shear", "Load intensity", "Point of contraflexure", "Tension steel", "Support reactions"],
+        "sampleIdealAnswer": "The shear force is the derivative of bending moment along the beam. Maximum bending moment occurs where shear force changes sign or equals zero, and a point of contraflexure marks where bending moment changes sign so reinforcement detailing must adapt.",
+    },
+    {
+        "id": "q-civil-03",
+        "role": "core-civil",
+        "category": "Technical",
+        "question": "What does M25 concrete mean per IS 456, and why is proper curing critical after casting?",
+        "expectedKeywords": ["Characteristic compressive strength", "28 days", "Hydration", "Shrinkage cracks", "Durability"],
+        "sampleIdealAnswer": "M25 stands for a concrete mix with a characteristic compressive strength of 25 MPa at 28 days on standard 150 mm cubes. Proper curing maintains moisture and temperature so cement hydration completes, preventing plastic shrinkage cracks and ensuring long-term durability.",
+    },
+    {
         "id": "q-core-03",
         "role": "core-electrical",
         "category": "Technical",
         "question": "How are eddy current losses and hysteresis losses minimized in an electrical transformer core?",
         "expectedKeywords": ["Laminations", "Silicon steel", "Magnetic hysteresis loop", "Insulating varnish"],
         "sampleIdealAnswer": "Eddy current losses are minimized by constructing the core from thin insulated laminations rather than a solid block. Hysteresis loss is reduced by using high-grade silicon steel with a narrow B-H hysteresis loop.",
+    },
+    {
+        "id": "q-elec-02",
+        "role": "core-electrical",
+        "category": "Technical",
+        "question": "What is slip in a 3-phase induction motor, and how does rotor resistance affect starting torque?",
+        "expectedKeywords": ["Synchronous speed", "Rotor speed", "Starting torque", "Power factor", "Efficiency"],
+        "sampleIdealAnswer": "Slip is the relative difference between synchronous stator magnetic field speed and actual rotor speed; without slip, no rotor EMF or torque is induced. Higher rotor resistance increases starting torque up to maximum torque, though excessive resistance raises copper losses during normal running.",
+    },
+    {
+        "id": "q-elec-03",
+        "role": "core-electrical",
+        "category": "Technical",
+        "question": "Why is low power factor undesirable in industrial power systems, and how do you improve it?",
+        "expectedKeywords": ["Reactive power", "Apparent power", "Line losses", "Capacitor banks", "Voltage drop"],
+        "sampleIdealAnswer": "Low lagging power factor increases line current for the same real kW load, causing higher I^2R losses, voltage drops, and utility penalties. Installing shunt capacitor banks or synchronous condensers supplies leading reactive power locally to bring power factor near unity.",
     },
     {
         "id": "q-sales-01",
@@ -167,12 +233,44 @@ INTERVIEW_QUESTIONS: List[Dict] = [
         "sampleIdealAnswer": "I don't immediately discount. First, I validate their concern, ask which specific features are critical, and pivot to ROI. If needed, I offer modular plans or a staged rollout.",
     },
     {
+        "id": "q-sales-02",
+        "role": "sales-bda",
+        "category": "Technical",
+        "question": "How do you qualify a B2B lead during a discovery call before pitching the product?",
+        "expectedKeywords": ["Pain points", "Budget", "Decision maker", "Timeline", "SPIN selling", "Listening"],
+        "sampleIdealAnswer": "I ask open-ended discovery questions around their current workflow bottlenecks, urgency, decision-making process, and budget constraints (such as SPIN or BANT). Understanding their problem first lets me tailor the pitch to measurable business outcomes rather than reading a generic script.",
+    },
+    {
+        "id": "q-sales-03",
+        "role": "sales-bda",
+        "category": "Technical",
+        "question": "How do you structure cold outreach and manage follow-ups when prospects don't reply?",
+        "expectedKeywords": ["Personalization", "Value hook", "Call to action", "CRM tracking", "Follow-up cadence"],
+        "sampleIdealAnswer": "I keep outreach concise with a researched trigger, one clear problem-value link, and a low-friction next step. In my CRM, I log every touchpoint and follow up across spaced intervals with fresh proof points or case studies instead of sending 'just checking in'.",
+    },
+    {
         "id": "q-mkt-01",
         "role": "digital-marketing",
         "category": "Technical",
         "question": "What steps would you take to improve Google Ads Quality Score to lower your Cost-Per-Click?",
         "expectedKeywords": ["Ad relevance", "Landing page experience", "Expected CTR", "Negative keywords", "Search intent"],
         "sampleIdealAnswer": "Quality Score depends on Expected CTR, Ad Relevance, and Landing Page Experience. I align ad copy tightly with exact keywords, optimize landing page speed and headline match, and add negative keywords.",
+    },
+    {
+        "id": "q-mkt-02",
+        "role": "digital-marketing",
+        "category": "Technical",
+        "question": "What is the difference between On-Page SEO and Off-Page SEO, and how do you classify keyword search intent?",
+        "expectedKeywords": ["Title tags", "Internal linking", "Backlinks", "Domain authority", "Informational", "Transactional"],
+        "sampleIdealAnswer": "On-page SEO optimizes page elements like title tags, headings, content depth, page speed, and internal links. Off-page SEO builds external authority through quality backlinks and PR. I classify keywords by informational, navigational, commercial, or transactional intent so content matches the user's funnel stage.",
+    },
+    {
+        "id": "q-mkt-03",
+        "role": "digital-marketing",
+        "category": "Technical",
+        "question": "How do you diagnose a campaign that has high clicks (CTR) but low conversions or poor ROAS?",
+        "expectedKeywords": ["Landing page", "Audience targeting", "Conversion rate", "A/B testing", "GA4 funnel", "Message match"],
+        "sampleIdealAnswer": "High CTR with low conversions usually signals a mismatch between the ad promise and the landing page, weak page UX/load speed, or broad non-buyer targeting. I inspect the GA4 funnel drop-off, tighten negative keywords/audiences, and A/B test clearer landing page CTAs and social proof.",
     },
     {
         "id": "q-proj-01",
@@ -193,12 +291,82 @@ INTERVIEW_QUESTIONS: List[Dict] = [
 ]
 
 
+CATEGORY_FALLBACK_TECHNICAL: Dict[str, List[Dict]] = {
+    "Tech": [
+        {
+            "id": "q-fb-tech-01",
+            "role": "tech-fallback",
+            "category": "Technical",
+            "question": "How do you debug a failing feature or unexpected output step by step?",
+            "expectedKeywords": ["Reproduce", "Logs", "Isolate", "Root cause", "Verify fix"],
+            "sampleIdealAnswer": "I reproduce the issue reliably, inspect logs and error traces to isolate the failing module, check assumptions with small inputs, apply a targeted fix, and add a regression check.",
+        },
+        {
+            "id": "q-fb-tech-02",
+            "role": "tech-fallback",
+            "category": "Technical",
+            "question": "How do you design data structures or database schemas to keep an application fast as data grows?",
+            "expectedKeywords": ["Indexing", "Complexity", "Normalization", "Caching", "Bottleneck"],
+            "sampleIdealAnswer": "I choose data structures suited to lookup patterns, normalize schemas cleanly, add indexes on frequent filter/join columns, and measure query latency before optimizing bottlenecks.",
+        },
+    ],
+    "Core": [
+        {
+            "id": "q-fb-core-01",
+            "role": "core-fallback",
+            "category": "Technical",
+            "question": "How do you ensure safety factors, quality standards, and tolerance limits in an engineering design or site task?",
+            "expectedKeywords": ["Standards", "Safety factor", "Inspection", "Validation", "Documentation"],
+            "sampleIdealAnswer": "I verify design calculations against applicable engineering codes, maintain realistic tolerance and safety margins, run pre-production or site inspections, and document deviations clearly.",
+        },
+        {
+            "id": "q-fb-core-02",
+            "role": "core-fallback",
+            "category": "Technical",
+            "question": "Describe how you approach root-cause analysis when an equipment process or structural test fails inspection.",
+            "expectedKeywords": ["Measurement", "Root cause", "Corrective action", "Preventive check", "Standards"],
+            "sampleIdealAnswer": "I record exact test readings, compare them against design specifications, isolate material, calibration, or process variables, and implement both an immediate correction and a preventive checklist.",
+        },
+    ],
+    "Non-Tech": [
+        {
+            "id": "q-fb-nontech-01",
+            "role": "nontech-fallback",
+            "category": "Technical",
+            "question": "Which metrics do you track weekly to measure campaign or pipeline effectiveness, and how do you act on them?",
+            "expectedKeywords": ["Conversion rate", "ROI", "Funnel", "Target audience", "Iteration"],
+            "sampleIdealAnswer": "I track top-of-funnel reach alongside conversion rate and cost per outcome. When a stage drops off, I segment the audience, test messaging variations, and reallocate effort toward higher-ROI channels.",
+        },
+        {
+            "id": "q-fb-nontech-02",
+            "role": "nontech-fallback",
+            "category": "Technical",
+            "question": "How do you adapt your pitch or strategy when a target audience does not respond as expected?",
+            "expectedKeywords": ["Feedback", "Objections", "Value proposition", "Testing", "Customer insight"],
+            "sampleIdealAnswer": "I gather qualitative feedback from responses or lost deals, identify the strongest pain point or objection, refine the core value message, and run a small A/B test to validate improvement.",
+        },
+    ],
+}
+
+
 def get_interview_questions_for_role(role_id: str) -> List[Dict]:
-    """Select 1 intro, 2-3 role-specific technical, 1 project, and 1 HR question."""
+    """Select exactly 5 questions: 1 intro, 2 role-specific technical, 1 project, and 1 HR."""
+    resolved_role = resolve_role_key(role_id)
+    role_category = ROLE_TEMPLATES.get(resolved_role, {}).get("category", "Tech")
+
     intro = next((q for q in INTERVIEW_QUESTIONS if q["category"] == "Introduction"), None)
-    tech = [q for q in INTERVIEW_QUESTIONS if q["role"] == role_id and q["category"] == "Technical"]
-    fallback_tech = [q for q in INTERVIEW_QUESTIONS if q["category"] == "Technical"][:2]
-    selected_tech = tech[:3] if len(tech) >= 2 else (tech + fallback_tech)[:3]
+    tech = [q for q in INTERVIEW_QUESTIONS if q["role"] == resolved_role and q["category"] == "Technical"]
+
+    if len(tech) < 2:
+        category_fallbacks = CATEGORY_FALLBACK_TECHNICAL.get(role_category, CATEGORY_FALLBACK_TECHNICAL["Tech"])
+        existing_ids = {q["id"] for q in tech}
+        for fb in category_fallbacks:
+            if fb["id"] not in existing_ids:
+                tech.append(fb)
+            if len(tech) >= 2:
+                break
+
+    selected_tech = tech[:2]
     project = next((q for q in INTERVIEW_QUESTIONS if q["category"] == "Project"), None)
     hr = next((q for q in INTERVIEW_QUESTIONS if q["category"] == "HR/Behavioral"), None)
 

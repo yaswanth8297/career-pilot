@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import re
 from typing import Dict, List, Optional
+
+from careerpilot.data.role_templates import ROLE_TEMPLATES, resolve_role_key
 
 
 DEMO_JOBS: List[Dict] = [
@@ -449,14 +452,62 @@ DEMO_JOBS: List[Dict] = [
 ]
 
 
+_JOB_ROLE_METADATA: Dict[str, Dict[str, object]] = {
+    "job-01": {"roleId": "software-developer", "category": "Tech", "keywords": ["frontend", "react", "javascript", "html", "css", "web", "ui"]},
+    "job-02": {"roleId": "software-developer", "category": "Tech", "keywords": ["web", "frontend", "react", "javascript", "html", "css", "api"]},
+    "job-03": {"roleId": "software-developer", "category": "Tech", "keywords": ["software", "web", "javascript", "sql", "git", "trainee"]},
+    "job-04": {"roleId": "data-analyst", "category": "Tech", "keywords": ["data", "analyst", "sql", "excel", "powerbi", "dashboard", "analytics"]},
+    "job-05": {"roleId": "data-analyst", "category": "Tech", "keywords": ["business intelligence", "data", "analytics", "dashboard", "sql", "excel", "tableau"]},
+    "job-06": {"roleId": "python-developer", "category": "Tech", "keywords": ["python", "flask", "fastapi", "backend", "rest", "api", "sql", "postgresql"]},
+    "job-07": {"roleId": "python-developer", "category": "Tech", "keywords": ["python", "automation", "scripting", "selenium", "beautifulsoup"]},
+    "job-08": {"roleId": "java-developer", "category": "Tech", "keywords": ["java", "spring boot", "hibernate", "microservices", "sql", "backend"]},
+    "job-09": {"roleId": "java-developer", "category": "Tech", "keywords": ["java", "backend", "junit", "maven", "spring boot", "sql"]},
+    "job-10": {"roleId": "qa-test-engineer", "category": "Tech", "keywords": ["qa", "automation", "testing", "selenium", "postman", "cypress", "regression"]},
+    "job-11": {"roleId": "qa-test-engineer", "category": "Tech", "keywords": ["quality", "qa", "manual testing", "test cases", "jira", "bug"]},
+    "job-12": {"roleId": "digital-marketing", "category": "Non-Tech", "keywords": ["seo", "growth", "marketing", "content", "social media", "google ads", "ga4"]},
+    "job-13": {"roleId": "digital-marketing", "category": "Non-Tech", "keywords": ["performance marketing", "marketing", "google ads", "meta ads", "social media"]},
+    "job-14": {"roleId": "core-mechanical", "category": "Core", "keywords": ["mechanical", "cad", "solidworks", "autocad", "thermodynamics", "ansys", "gd&t"]},
+    "job-15": {"roleId": "core-mechanical", "category": "Core", "keywords": ["production", "manufacturing", "mechanical", "autocad", "lean", "dfm"]},
+    "job-16": {"roleId": "core-civil", "category": "Core", "keywords": ["structural", "civil", "rcc", "staad.pro", "autocad", "revit"]},
+    "job-17": {"roleId": "core-civil", "category": "Core", "keywords": ["site", "civil", "construction", "concrete", "autocad", "surveying"]},
+    "job-18": {"roleId": "core-electrical", "category": "Core", "keywords": ["electrical", "automation", "plc", "scada", "circuit", "power systems", "matlab"]},
+    "job-19": {"roleId": "core-electrical", "category": "Core", "keywords": ["electrical", "maintenance", "substation", "transformer", "power systems"]},
+    "job-20": {"roleId": "sales-bda", "category": "Non-Tech", "keywords": ["business development", "sales", "lead generation", "negotiation", "crm"]},
+    "job-21": {"roleId": "sales-bda", "category": "Non-Tech", "keywords": ["inside sales", "sales", "cold calling", "hubspot", "prospecting"]},
+    "job-24-cgpa": {"roleId": "software-developer", "category": "Tech", "keywords": ["systems", "c++", "linux", "operating systems", "sql"]},
+    "job-25-cgpa": {"roleId": "sales-bda", "category": "Non-Tech", "keywords": ["product", "analytical", "communication", "consulting"]},
+}
+
+_ROLE_SIGNAL_TERMS: Dict[str, List[str]] = {
+    "software-developer": ["frontend", "front-end", "web", "react", "javascript", "html/css", "typescript", "next.js", "software engineer", "ui"],
+    "python-developer": ["python", "flask", "fastapi", "django", "backend", "automation", "rest api"],
+    "java-developer": ["java", "spring boot", "hibernate", "microservices", "maven", "junit"],
+    "data-analyst": ["data analyst", "analytics", "business intelligence", "bi", "sql", "excel", "powerbi", "tableau", "dashboard", "pandas"],
+    "qa-test-engineer": ["qa", "quality", "testing", "manual testing", "selenium", "postman", "cypress", "jira", "regression"],
+    "digital-marketing": ["digital marketing", "marketing", "seo", "google ads", "meta ads", "social media", "content strategy", "ga4", "growth"],
+    "core-mechanical": ["mechanical", "solidworks", "autocad", "thermodynamics", "manufacturing", "ansys", "gd&t", "production"],
+    "core-civil": ["civil", "structural", "staad.pro", "rcc", "site", "concrete", "revit", "surveying"],
+    "core-electrical": ["electrical", "power systems", "plc", "scada", "circuit", "transformer", "substation", "matlab", "automation"],
+    "sales-bda": ["sales", "business development", "lead generation", "negotiation", "cold calling", "crm", "hubspot"],
+}
+
+
+def _term_in_text(term: str, text: str) -> bool:
+    cleaned = term.strip().lower()
+    if not cleaned:
+        return False
+    if len(cleaned) <= 4 or cleaned in {"java", "sql", "seo", "qa", "bi", "ui", "git", "crm"}:
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(cleaned)}(?![a-z0-9])", text))
+    return cleaned in text
+
+
 def filter_and_rank_jobs(
     target_role: Optional[str] = None,
     user_skills: Optional[List[str]] = None,
     job_type: str = "all",
     remote_only: bool = False,
 ) -> List[Dict]:
-    """Rank demo jobs strictly on skills without CGPA/college tier bias."""
-    _ = target_role  # Reserved for future role-affinity weighting
+    """Rank jobs by target-role alignment and user skills without CGPA/tier bias."""
     filtered = [deepcopy(j) for j in DEMO_JOBS]
 
     if job_type and job_type != "all":
@@ -465,7 +516,25 @@ def filter_and_rank_jobs(
     if remote_only:
         filtered = [j for j in filtered if j["isRemote"]]
 
-    normalized_user_skills = [s.lower() for s in (user_skills or [])]
+    raw_role = (target_role or "").strip()
+    has_explicit_role = bool(raw_role)
+    resolved_role = resolve_role_key(raw_role) if has_explicit_role else ""
+    role_template = ROLE_TEMPLATES.get(resolved_role) if resolved_role else None
+    normalized_user_skills = [str(s).strip().lower() for s in (user_skills or []) if str(s).strip()]
+
+    role_terms = list(_ROLE_SIGNAL_TERMS.get(resolved_role, []))
+    if raw_role:
+        for tok in re.split(r"[\s/,()\-]+", raw_role.lower()):
+            if len(tok) >= 2 and tok not in {"developer", "engineer", "specialist", "trainee", "associate", "intern", "and", "the"}:
+                if tok not in role_terms:
+                    role_terms.append(tok)
+
+    role_skill_pool: List[str] = []
+    if role_template:
+        role_skill_pool = [
+            s.lower()
+            for s in (role_template["primarySkills"] + role_template["secondarySkills"])
+        ]
 
     scored: List[Dict] = []
     for job in filtered:
@@ -473,14 +542,61 @@ def filter_and_rank_jobs(
             scored.append(job)
             continue
 
-        matched_count = sum(
+        meta = _JOB_ROLE_METADATA.get(job["id"], {})
+        job_role_id = str(meta.get("roleId", ""))
+        job_category = str(meta.get("category", "Tech"))
+        job_skills = [str(s).lower() for s in (job.get("matchedSkills", []) + job.get("missingSkills", []))]
+        job_title_lower = job.get("title", "").lower()
+        job_desc_lower = job.get("whyItMatches", "").lower()
+        job_keywords_lower = " ".join(str(k).lower() for k in meta.get("keywords", []))
+        combined_text = f"{job_title_lower} {job_desc_lower} {' '.join(job_skills)} {job_keywords_lower} {job_category.lower()}"
+
+        # 1. Role relevance score
+        role_score = 0
+        if has_explicit_role and role_template:
+            if job_role_id == resolved_role:
+                role_score += 36
+            elif job_category == role_template["category"]:
+                role_score += 8
+
+            title_hits = sum(1 for t in role_terms if _term_in_text(t, job_title_lower))
+            desc_hits = sum(1 for t in role_terms if _term_in_text(t, combined_text))
+            role_skill_hits = sum(
+                1 for rs in role_skill_pool if any(_term_in_text(rs, js) or _term_in_text(js, rs) for js in job_skills)
+            )
+            role_score += min(22, title_hits * 11)
+            role_score += min(12, desc_hits * 3)
+            role_score += min(12, role_skill_hits * 4)
+
+            # Explicit penalty when frontend vs backend or unrelated domain
+            if "frontend" in raw_role.lower() and job_role_id != "software-developer":
+                role_score -= 10
+            elif job_category != role_template["category"]:
+                role_score -= 14
+
+        # 2. User skills overlap
+        matched_user_count = sum(
             1
-            for s in job["matchedSkills"]
-            if any(us in s.lower() or s.lower() in us for us in normalized_user_skills)
+            for s in job.get("matchedSkills", [])
+            if any(_term_in_text(us, s.lower()) or _term_in_text(s.lower(), us) for us in normalized_user_skills)
         )
-        base_match = job.get("matchPercent", 75)
-        adjusted = min(98, max(60, base_match + (5 if matched_count > 0 else -5)))
-        job["matchPercent"] = adjusted
+        missing_skill_user_hits = sum(
+            1
+            for s in job.get("missingSkills", [])
+            if any(_term_in_text(us, s.lower()) or _term_in_text(s.lower(), us) for us in normalized_user_skills)
+        )
+        skill_bonus = min(18, matched_user_count * 6 + missing_skill_user_hits * 3)
+
+        if has_explicit_role:
+            # Blend role fit + user skills + modest base job quality
+            base_quality = round((job.get("matchPercent", 80) - 75) * 0.3)
+            computed = 32 + role_score + skill_bonus + base_quality
+        else:
+            base_match = job.get("matchPercent", 75)
+            computed = base_match + (skill_bonus - 4 if normalized_user_skills else 0)
+
+        job["category"] = job_category
+        job["matchPercent"] = min(98, max(25 if has_explicit_role else 55, int(computed)))
         scored.append(job)
 
     scored.sort(key=lambda j: (1 if j["isScamSuspicious"] else 0, -j["matchPercent"]))

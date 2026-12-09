@@ -8,7 +8,7 @@ import re
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from flask import current_app
 
@@ -89,8 +89,13 @@ def extract_resume_text(data: bytes, mime_type: str) -> str:
             from docx import Document  # type: ignore
 
             doc = Document(io.BytesIO(data))
-            lines = [p.text for p in doc.paragraphs if p.text.strip()]
-            return "\n".join(lines).strip()
+            parts: List[str] = [p.text.strip() for p in doc.paragraphs if p.text and p.text.strip()]
+            for table in doc.tables:
+                for row in table.rows:
+                    row_cells = [cell.text.strip() for cell in row.cells if cell.text and cell.text.strip()]
+                    if row_cells:
+                        parts.append(" | ".join(dict.fromkeys(row_cells)))
+            return "\n".join(parts).strip()
         except Exception:
             return ""
 
@@ -143,6 +148,22 @@ def process_secure_upload(
             }
         }
 
+    extracted_text = extract_resume_text(file_bytes, mime_type)
+    if len(extracted_text.strip()) < 10 or not any(ch.isalnum() for ch in extracted_text):
+        return {
+            "securityCheck": {
+                "isValid": False,
+                "detectedMimeType": mime_type,
+                "sanitizedFilename": clean_name,
+                "fileSizeBytes": len(file_bytes),
+                "isMalwareClean": True,
+                "error": (
+                    "Could not extract readable text from this document. If it is a scanned/image-only PDF "
+                    "or an empty/corrupt file, please upload a text-based PDF, DOCX, or TXT resume, or paste your resume text."
+                ),
+            }
+        }
+
     upload_dir = Path(current_app.config["UPLOAD_DIR"])
     upload_dir.mkdir(parents=True, exist_ok=True)
     storage_key = f"resumes/{uuid.uuid4().hex}_{clean_name}"
@@ -159,8 +180,6 @@ def process_secure_upload(
             """,
             (storage_key, clean_name, mime_type, len(file_bytes), str(disk_path), now),
         )
-
-    extracted_text = extract_resume_text(file_bytes, mime_type)
 
     return {
         "securityCheck": {
