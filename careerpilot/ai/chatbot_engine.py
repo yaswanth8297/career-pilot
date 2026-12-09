@@ -46,9 +46,10 @@ def generate_chatbot_llm_stream(
     user_query: str,
     profile: Optional[Dict[str, Any]] = None,
     history: Optional[Sequence[Dict[str, Any]]] = None,
+    provider: Optional[Any] = None,
 ) -> Iterator[str]:
     """Stream response chunks from active LLM provider with student profile and turn history."""
-    provider = get_active_llm_provider(task="chat")
+    active_provider = provider or get_active_llm_provider(task="chat")
     if profile:
         skills = ", ".join(profile.get("skills") or []) or "None listed"
         profile_context = (
@@ -61,4 +62,4 @@ def generate_chatbot_llm_stream(
         profile_context = "No student profile available yet."
 
     system_context = f"Student Profile Context:\n{profile_context}"
-    yield from provider.generate_stream(user_query, system_context, history=history)
+    yield from active_provider.generate_stream(user_query, system_context, history=history)

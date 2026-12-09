@@ -346,7 +346,7 @@ class GeminiProvider:
         kwargs: Dict[str, Any] = {
             "system_instruction": instruction,
             "temperature": 0.65,
-            "max_output_tokens": 450,
+            "max_output_tokens": 700,
             "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
         }
         lower = model.lower()

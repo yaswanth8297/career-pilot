@@ -164,8 +164,8 @@ def api_chat():
     cleaned = re.sub(r"[^a-z0-9 ]", "", trimmed.lower()).strip()
     provider = get_active_llm_provider(task="chat")
 
-    # 1. Fast greeting check on initial greeting
-    if cleaned in FAST_GREETINGS and not history:
+    # 1. Fast greeting shortcut only in zero-key Mock mode so Gemini handles live chat directly
+    if provider.name != "GeminiProvider" and cleaned in FAST_GREETINGS and not history:
         fast_reply = FAST_GREETINGS[cleaned]
         append_chat_message(sid, "bot", fast_reply, chips=MAIN_FEATURE_CHIPS)
 
@@ -206,7 +206,9 @@ def api_chat():
     # 3. Stream from Gemini or Mock provider with full turn history
     def generate_live():
         chunks = []
-        for chunk in generate_chatbot_llm_stream(trimmed, updated_profile, history=history):
+        for chunk in generate_chatbot_llm_stream(
+            trimmed, updated_profile, history=history, provider=provider
+        ):
             chunks.append(chunk)
             yield chunk
         full_reply = "".join(chunks).strip()

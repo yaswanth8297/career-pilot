@@ -349,3 +349,20 @@ def test_chat_refuses_off_topic_movie_review_and_allows_career_project(client, m
     assert on_topic.status_code == 200
     on_text = on_topic.data.decode("utf-8").lower()
     assert "resume" in on_text or "project" in on_text
+
+
+def test_gemini_prioritized_over_mock_for_greetings_and_chat(client, monkeypatch):
+    class FakeGeminiProvider:
+        name = "GeminiProvider"
+
+        def generate_stream(self, prompt, system_prompt=None, history=None):
+            yield f"Gemini live reply to: {prompt}"
+
+    monkeypatch.setattr(
+        "careerpilot.routes.api.get_active_llm_provider",
+        lambda task="chat": FakeGeminiProvider(),
+    )
+
+    resp = client.post("/api/chat", json={"message": "hi"})
+    assert resp.status_code == 200
+    assert resp.data.decode("utf-8").strip() == "Gemini live reply to: hi"
