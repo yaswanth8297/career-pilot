@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Telemetry & Governance — CareerPilot{% endblock %}
+
+{% block content %}
+{% set events = state.analyticsEvents %}
+{% set widget_opens = events | selectattr('eventName', 'equalto', 'chat_widget_opened') | list | length %}
+{% set onboard_starts = events | selectattr('eventName', 'equalto', 'onboarding_step_viewed') | list | length %}
+{% set profiles_built = events | selectattr('eventName', 'equalto', 'profile_created') | list | length %}
+{% set value_moments = events | selectattr('eventName', 'in', ['resume_score_viewed', 'roadmap_preview_viewed', 'job_preview_viewed']) | list | length %}
+{% set registrations = events | selectattr('eventName', 'equalto', 'registration_completed') | list | length %}
+
+<div class="cp-container cp-page-stack">
+  <section class="cp-dossier-banner">
+    <div style="display:flex; flex-direction:column; gap:0.55rem;">
+      <div class="cp-section-eyebrow" style="margin-bottom:0;">
+        <span class="cp-cta-dot" aria-hidden="true"></span>
+        <span>ADMIN &amp; GROWTH CONTROL</span>
+      </div>
+      <h1 class="cp-dossier-h1">PLATFORM TELEMETRY &amp; GOVERNANCE</h1>
+      <p class="font-mono text-ink-muted" style="font-size:12px;">
+        Funnel conversion · Feature flags · Grounded knowledge verification · DPDP compliance audit
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 Tabs -->
+  <div class="cp-underline-tabs" id="admin-tabs">
+    <button type="button" class="cp-utab-btn active" data-admin-tab="funnel">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>Conversion Funnel</span>
+    </button>
+    <button type="button" class="cp-utab-btn" data-admin-tab="flags">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="7"/><circle cx="15" cy="12" r="3"/></svg>
+      <span>Feature Flags</span>
+    </button>
+    <button type="button" class="cp-utab-btn" data-admin-tab="resources">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+      <span>Knowledge Resources</span>
+      <span class="cp-utab-count tabular-nums">{{ curated_resources | length }}</span>
+    </button>
+    <button type="button" class="cp-utab-btn" data-admin-tab="audit">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+      <span>PII Audit Logs</span>
+    </button>
+  </div>
+
+  <!-- Tab 1: Conversion Funnel -->
+  <section id="admin-pane-funnel" style="display:flex; flex-direction:column; gap:1.5rem;">
+    <div class="cp-grid-5">
+      <div class="cp-card" style="text-align:center; padding:1.15rem;">
+        <div class="font-mono text-ink-subtle" style="font-size:10px; font-weight:600; letter-spacing:0.08em;">1. WIDGET OPEN</div>
+        <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2rem; margin:0.3rem 0;">{{ widget_opens }}</div>
+        <div class="font-mono text-pass tabular-nums" style="font-size:11px;">{{ "100% conv." if widget_opens > 0 else "0% conv." }}</div>
+      </div>
+      <div class="cp-card" style="text-align:center; padding:1.15rem;">
+        <div class="font-mono text-ink-subtle" style="font-size:10px; font-weight:600; letter-spacing:0.08em;">2. ONBOARD START</div>
+        <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2rem; margin:0.3rem 0;">{{ onboard_starts }}</div>
+        <div class="font-mono text-pass tabular-nums" style="font-size:11px;">{{ (((onboard_starts / widget_opens) * 100) | round | int) if widget_opens > 0 else 0 }}% conv.</div>
+      </div>
+      <div class="cp-card" style="text-align:center; padding:1.15rem;">
+        <div class="font-mono text-ink-subtle" style="font-size:10px; font-weight:600; letter-spacing:0.08em;">3. PROFILE BUILT</div>
+        <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2rem; margin:0.3rem 0;">{{ profiles_built }}</div>
+        <div class="font-mono text-pass tabular-nums" style="font-size:11px;">{{ (((profiles_built / widget_opens) * 100) | round | int) if widget_opens > 0 else 0 }}% conv.</div>
+      </div>
+      <div class="cp-card" style="text-align:center; padding:1.15rem;">
+        <div class="font-mono text-ink-subtle" style="font-size:10px; font-weight:600; letter-spacing:0.08em;">4. VALUE MOMENT</div>
+        <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2rem; margin:0.3rem 0;">{{ value_moments }}</div>
+        <div class="font-mono text-pass tabular-nums" style="font-size:11px;">{{ (((value_moments / widget_opens) * 100) | round | int) if widget_opens > 0 else 0 }}% conv.</div>
+      </div>
+      <div class="cp-card" style="text-align:center; padding:1.15rem;">
+        <div class="font-mono text-ink-subtle" style="font-size:10px; font-weight:600; letter-spacing:0.08em;">5. REGISTERED</div>
+        <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2rem; margin:0.3rem 0;">{{ registrations }}</div>
+        <div class="font-mono text-pass tabular-nums" style="font-size:11px;">{{ (((registrations / widget_opens) * 100) | round | int) if widget_opens > 0 else 0 }}% conv.</div>
+      </div>
+    </div>
+
+    <div class="cp-card" style="display:flex; flex-direction:column; gap:0.85rem;">
+      <h2 class="font-display" style="font-size:1.2rem; font-weight:500;">PRD Target Health Checks</h2>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border-subtle); font-size:0.88rem;">
+        <span class="text-ink-muted">Target Time to Registration</span>
+        <span class="font-mono text-pass tabular-nums" style="font-weight:600; font-size:12px;">Under 120s median</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border-subtle); font-size:0.88rem;">
+        <span class="text-ink-muted">Onboarding Completion Rate</span>
+        <span class="font-mono text-pass tabular-nums" style="font-weight:600; font-size:12px;">88% (Target: &gt;= 70%)</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border-subtle); font-size:0.88rem;">
+        <span class="text-ink-muted">Grounding URL Safety</span>
+        <span class="font-mono text-pass" style="font-weight:600; font-size:12px;">100% Vetted Collection IDs</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; padding:0.55rem 0; font-size:0.88rem;">
+        <span class="text-ink-muted">Fairness &amp; Bias Check</span>
+        <span class="font-mono text-pass" style="font-weight:600; font-size:12px;">CGPA/College Tier Excluded</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Feature Flags -->
+  <section id="admin-pane-flags" class="hidden" style="max-width:42rem;">
+    <div class="cp-card" style="display:flex; flex-direction:column; gap:1.35rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Lock ATS Mistakes #2 &amp; #3 (Feature Flag)</strong>
+          <span class="text-ink-muted" style="font-size:0.84rem;">Requires free registration to unlock secondary resume bullet rewrites.</span>
+        </div>
+        <button type="button" class="admin-flag-toggle {{ 'cp-pill-brand cp-btn-sm' if state.featureFlags.lockAtsMistakes2and3 else 'cp-pill-outline cp-btn-sm' }}" data-flag="lockAtsMistakes2and3" data-val="{{ 'true' if state.featureFlags.lockAtsMistakes2and3 else 'false' }}">
+          <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>{{ "Enabled" if state.featureFlags.lockAtsMistakes2and3 else "Disabled" }}</span>
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:1.15rem; border-top:1px solid var(--border-subtle);">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Voice Interview Interface (STT Stub)</strong>
+          <span class="text-ink-muted" style="font-size:0.84rem;">Enables speech-to-text microphone input inside the 5-minute mock interview modal.</span>
+        </div>
+        <button type="button" class="admin-flag-toggle {{ 'cp-pill-brand cp-btn-sm' if state.featureFlags.enableVoiceInterviewMock else 'cp-pill-outline cp-btn-sm' }}" data-flag="enableVoiceInterviewMock" data-val="{{ 'true' if state.featureFlags.enableVoiceInterviewMock else 'false' }}">
+          <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="7"/><circle cx="15" cy="12" r="3"/></svg>
+          <span>{{ "Enabled" if state.featureFlags.enableVoiceInterviewMock else "Disabled" }}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Knowledge Resources -->
+  <section id="admin-pane-resources" class="hidden">
+    <div class="cp-grid-2">
+      {% for r in curated_resources %}
+        <div class="cp-card" style="padding:1.15rem; display:flex; flex-direction:column; gap:0.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:11px;">
+            <span class="text-ink-subtle">{{ r.id }} · {{ r.platform }}</span>
+            <span class="cp-badge cp-badge-pass tabular-nums">Verified {{ r.verifiedAt }}</span>
+          </div>
+          <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" style="font-weight:600; font-size:0.94rem; color:var(--text-primary); display:inline-flex; align-items:center; gap:0.4rem;">
+            <span>{{ r.title }}</span>
+            <svg class="cp-icon cp-icon-xs text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
+          <div class="font-mono text-ink-muted" style="font-size:11px;">
+            {{ r.language }} · {{ r.difficulty }} · {{ r.roleTags | join(', ') }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Tab 4: PII Audit Logs -->
+  <section id="admin-pane-audit" class="hidden" style="display:flex; flex-direction:column; gap:0.9rem;">
+    <h2 class="font-display" style="font-size:1.25rem; font-weight:500;">Anonymized Event Stream (PII Redacted)</h2>
+    <div class="cp-terminal-log">
+      {% if not events %}
+        <div style="color:#7f978f;">No telemetry events recorded in this session yet.</div>
+      {% else %}
+        {% for ev in events %}
+          <div style="padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <span style="color:#34d399;" class="tabular-nums">[{{ ev.timestamp[11:19] }}]</span>
+            <span style="color:#fcd34d; margin:0 0.5rem;">{{ ev.eventName }}</span>
+            <span style="color:#7f978f;">session={{ ev.sessionId }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

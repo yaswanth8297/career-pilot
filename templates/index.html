@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="cp-hero-section">
+  <div class="cp-container">
+    <div class="cp-eyebrow-strip">
+      <span>AUDIT</span>
+      <span class="cp-cta-dot" aria-hidden="true"></span>
+      <span>ROADMAP</span>
+      <span class="cp-cta-dot" aria-hidden="true"></span>
+      <span>VERIFIED ROLES</span>
+      <span class="cp-cta-dot" aria-hidden="true"></span>
+      <span>MOCK DRILLS</span>
+    </div>
+
+    <h1 class="cp-poster-hero-title">
+      CAREER PILOT
+      <span>ZERO JUDGMENT.</span>
+    </h1>
+
+    <div class="cp-subhero-grid">
+      <div class="cp-subhero-left">
+        <div class="cp-hairline-rule" aria-hidden="true"></div>
+        <p class="cp-subhero-copy">
+          DETERMINISTIC ATS RESUME AUDITS, 90-DAY PLACEMENT ROADMAPS, AND MOCK INTERVIEW PRACTICE FOR COLLEGE STUDENTS.
+        </p>
+        <div class="cp-subhero-ctas">
+          <a href="{{ url_for('pages.chat_page') }}" class="cp-pill-cta">
+            <span>START CAREER CHAT</span>
+            <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <button type="button" class="cp-pill-outline" data-launch-intent="resume_check">
+            AUDIT RESUME
+          </button>
+        </div>
+      </div>
+
+      <div class="cp-trust-strip" aria-label="Core Capabilities">
+        <button type="button" class="cp-trust-item" data-launch-intent="resume_check">
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+          <span>DETERMINISTIC ATS RUBRIC</span>
+        </button>
+        <button type="button" class="cp-trust-item" data-launch-intent="roadmap">
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>
+          <span>90-DAY SKILL ROADMAP</span>
+        </button>
+        <button type="button" class="cp-trust-item" data-launch-intent="jobs">
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+          <span>SCAM-SHIELDED FRESHER JOBS</span>
+        </button>
+        <button type="button" class="cp-trust-item" data-launch-intent="mock_interview">
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>
+          <span>5-MIN MOCK INTERVIEWS</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 / Core Toolkit Bento -->
+<section class="cp-toolkit-section">
+  <div class="cp-container">
+    <div class="cp-section-head">
+      <div>
+        <div class="cp-section-eyebrow">
+          <span class="cp-cta-dot" aria-hidden="true"></span>
+          <span>02 / CORE TOOLKIT</span>
+        </div>
+        <h2 class="cp-section-poster">
+          EVERYTHING REQUIRED<br />
+          TO GET HIRED
+        </h2>
+      </div>
+      <p class="cp-section-subtitle">
+        Purpose-built tools calibrated for Tier-2 and Tier-3 placements. Select any dossier to launch immediately.
+      </p>
+    </div>
+
+    <div class="cp-bento-grid">
+      <!-- Card 1: ATS Rubric -->
+      <button type="button" class="cp-bento-card" data-launch-intent="resume_check">
+        <div style="display:flex; flex-direction:column; gap:1.1rem; width:100%;">
+          <div class="cp-bento-top">
+            <span class="cp-bento-tag">01 · ATS RUBRIC</span>
+            <span class="cp-badge cp-badge-pass tabular-nums">88 / 100</span>
+          </div>
+
+          <div class="cp-mini-preview">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-bottom:0.55rem;">
+              <span>BULLET_REWRITE.DIFF</span>
+              <span class="text-pass font-semibold">+14 pts</span>
+            </div>
+            <div class="cp-diff-line-bad">- Built a React app for college students</div>
+            <div class="cp-diff-line-good">+ Optimized React bundle load time by 38% via code splitting</div>
+          </div>
+
+          <div>
+            <h3 class="cp-bento-title">Deterministic ATS Audit</h3>
+            <p class="cp-bento-desc">
+              Instant 100-point rubric score with 3 concrete before-and-after bullet rewrites tailored to your target role.
+            </p>
+          </div>
+        </div>
+
+        <span class="cp-bento-cta">
+          <span>SCORE YOUR RESUME FREE</span>
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </button>
+
+      <!-- Card 2: 90-Day Roadmap -->
+      <button type="button" class="cp-bento-card" data-launch-intent="roadmap">
+        <div style="display:flex; flex-direction:column; gap:1.1rem; width:100%;">
+          <div class="cp-bento-top">
+            <span class="cp-bento-tag">02 · 90-DAY ROADMAP</span>
+            <span class="cp-badge tabular-nums">12 Weeks</span>
+          </div>
+
+          <div class="cp-mini-preview" style="display:flex; flex-direction:column; gap:0.55rem;">
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text-secondary);">
+              <span class="text-brand-ink" style="font-weight:600;">01. Foundation</span>
+              <span>02. Projects</span>
+              <span>03. Placement</span>
+            </div>
+            <div class="cp-progress-track">
+              <div class="cp-progress-fill" style="width:40%;"></div>
+            </div>
+            <div class="font-mono text-ink-subtle" style="font-size:10px;">Vetted free resources only · 1–2 hrs/day</div>
+          </div>
+
+          <div>
+            <h3 class="cp-bento-title">Structured Skill Sequence</h3>
+            <p class="cp-bento-desc">
+              Week-by-week syllabus grounded strictly to vetted free guides across 10 engineering and analyst tracks.
+            </p>
+          </div>
+        </div>
+
+        <span class="cp-bento-cta">
+          <span>GENERATE YOUR ROADMAP</span>
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </button>
+
+      <!-- Card 3: Verified Roles -->
+      <button type="button" class="cp-bento-card" data-launch-intent="jobs">
+        <div style="display:flex; flex-direction:column; gap:1.1rem; width:100%;">
+          <div class="cp-bento-top">
+            <span class="cp-bento-tag">03 · VERIFIED ROLES</span>
+            <span class="cp-badge cp-badge-pass">
+              <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Scam Shield</span>
+            </span>
+          </div>
+
+          <div class="cp-mini-preview" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+            <div>
+              <div style="font-weight:600; color:var(--text-primary); font-size:13px;">Junior Frontend Engineer</div>
+              <div class="font-mono text-ink-muted" style="font-size:11px; margin-top:0.15rem;">React · TypeScript · Remote</div>
+            </div>
+            <span class="cp-badge cp-badge-pass tabular-nums">95% Match</span>
+          </div>
+
+          <div>
+            <h3 class="cp-bento-title">Skill-Grounded Opportunities</h3>
+            <p class="cp-bento-desc">
+              Ranked strictly on your demonstrated stack with automated scam shield heuristics and zero college-tier bias.
+            </p>
+          </div>
+        </div>
+
+        <span class="cp-bento-cta">
+          <span>VIEW CURATED JOBS</span>
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </button>
+
+      <!-- Card 4: Mock Interview -->
+      <button type="button" class="cp-bento-card" data-launch-intent="mock_interview">
+        <div style="display:flex; flex-direction:column; gap:1.1rem; width:100%;">
+          <div class="cp-bento-top">
+            <span class="cp-bento-tag">04 · MOCK INTERVIEW</span>
+            <span class="cp-badge tabular-nums">
+              <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span>05:00</span>
+            </span>
+          </div>
+
+          <div class="cp-mini-preview" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+            <div>
+              <div style="font-weight:600; color:var(--text-primary); font-size:13px;">Fresher Technical &amp; Behavioral</div>
+              <div class="font-mono text-ink-muted" style="font-size:11px; margin-top:0.15rem;">5 questions · Voice or Text · Model answers</div>
+            </div>
+            <span class="cp-badge tabular-nums">4 Pillars</span>
+          </div>
+
+          <div>
+            <h3 class="cp-bento-title">Supportive Live Practice</h3>
+            <p class="cp-bento-desc">
+              Timed 5-minute evaluation scored on accuracy, clarity, confidence, and communication with ideal answers.
+            </p>
+          </div>
+        </div>
+
+        <span class="cp-bento-cta">
+          <span>START MOCK INTERVIEW</span>
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 03 / Our Standard Manifesto Banner -->
+<section class="cp-manifesto-wrap">
+  <div class="cp-container">
+    <div class="cp-manifesto-card">
+      <div class="cp-section-eyebrow" style="justify-content:center; color:rgba(244, 239, 234, 0.78);">
+        <span class="cp-cta-dot" aria-hidden="true"></span>
+        <span>03 / OUR STANDARD</span>
+      </div>
+
+      <h2 class="cp-manifesto-title">
+        SKILLS MATTER.<br />
+        PEDIGREE DOESN'T.
+      </h2>
+
+      <p class="cp-manifesto-sub">
+        Zero CGPA barriers, zero tier bias — just transparent rubrics and actionable career growth for every student.
+      </p>
+
+      <div class="cp-manifesto-metrics">
+        <div class="cp-manifesto-stat">
+          <div class="cp-manifesto-num tabular-nums">0%</div>
+          <div class="cp-manifesto-label">CGPA BIAS</div>
+        </div>
+        <div class="cp-manifesto-stat">
+          <div class="cp-manifesto-num tabular-nums">100%</div>
+          <div class="cp-manifesto-label">FREE ACCESS</div>
+        </div>
+        <div class="cp-manifesto-stat">
+          <div class="cp-manifesto-num tabular-nums">&lt;30s</div>
+          <div class="cp-manifesto-label">AUDIT LATENCY</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 / Advisory & Coaching Block -->
+<section style="padding:2rem 0 5rem;">
+  <div class="cp-container">
+    {% include "components/advisory_block.html" %}
+  </div>
+</section>
+
+<!-- Floating Career Guide Widget (Landing Page /) -->
+<button type="button" id="floating-widget-launcher" class="cp-widget-launcher" aria-label="Open Career Guide">
+  <span class="cp-widget-launcher-icon" aria-hidden="true">
+    <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>
+  </span>
+  <span style="text-align:left; line-height:1.2;">
+    <span style="display:block; font-size:12px; font-weight:600;">Career Guide</span>
+    <span class="font-mono" style="display:block; font-size:10px; color:rgba(255,255,255,0.78);">30s Resume &amp; Role Check</span>
+  </span>
+</button>
+
+<div id="floating-widget-drawer" class="cp-widget-drawer hidden" role="dialog" aria-label="CareerPilot Studio">
+  <div class="cp-widget-header">
+    <div style="display:flex; align-items:center; gap:0.6rem;">
+      <span class="cp-brand-badge" style="width:28px; height:28px; font-size:10px;">CP/</span>
+      <div>
+        <div style="font-size:12px; font-weight:600; color:var(--text-primary); line-height:1.2;">CareerPilot Studio</div>
+        <div class="font-mono text-ink-subtle" style="font-size:10px;">Personal Career Guide</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.25rem;">
+      <a href="{{ url_for('pages.chat_page') }}" class="cp-icon-btn" title="Expand to Full Page" aria-label="Expand to Full Page">
+        <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      </a>
+      <button type="button" id="floating-widget-close" class="cp-icon-btn" title="Close Chat" aria-label="Close Chat">
+        <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="floating-chat-root" style="flex:1; min-height:0; display:flex; flex-direction:column;"></div>
+</div>
+{% endblock %}

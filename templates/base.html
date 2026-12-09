@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="Personal career studio for college students. Deterministic ATS resume auditing, 90-day placement roadmaps with vetted free resources, verified job matches, and 5-minute mock interviews." />
+  <meta name="author" content="CareerPilot Team" />
+  <meta name="keywords" content="CareerPilot,ATS Resume Checker,College Career Guide,Mock Interview,90 Day Roadmap,Fresher Jobs" />
+  <title>{% block title %}CareerPilot — Personal Career Guide for College Students{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23145e4c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='monospace' font-size='21' font-weight='700'%3ECP%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('careerpilot_theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body data-page="{{ page }}" class="bg-canvas text-ink font-sans paper-grain">
+  <header class="cp-header">
+    <div class="cp-header-container cp-header-inner">
+      <div class="cp-header-left">
+        <div role="group" aria-label="Theme Switcher" class="cp-theme-switch">
+          <div class="cp-theme-thumb" aria-hidden="true"></div>
+          <button type="button" class="cp-theme-btn" data-theme-set="light" aria-pressed="false" title="Light Theme (Soft Ivory)">
+            <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span class="cp-theme-label">LIGHT</span>
+          </button>
+          <button type="button" class="cp-theme-btn" data-theme-set="dark" aria-pressed="true" title="Dark Theme (Forest Pine)">
+            <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+            <span class="cp-theme-label">DARK</span>
+          </button>
+        </div>
+
+        <span class="cp-header-divider" aria-hidden="true"></span>
+
+        <a href="{{ url_for('pages.home') }}" class="cp-brand-link">
+          <span class="cp-brand-badge">CP</span>
+          <span class="cp-brand-wordmark">CareerPilot</span>
+        </a>
+      </div>
+
+      <nav class="cp-nav" aria-label="Primary Navigation">
+        <a href="{{ url_for('pages.chat_page') }}" class="cp-nav-link {% if page == 'chat' %}active{% endif %}">CO-PILOT</a>
+        <a href="{{ url_for('pages.dashboard_page') }}" class="cp-nav-link {% if page == 'dashboard' %}active{% endif %}">MY SPACE</a>
+        <a href="{{ url_for('pages.admin_page') }}" class="cp-nav-link cp-nav-admin {% if page == 'admin' %}active{% endif %}">ADMIN</a>
+      </nav>
+
+      <div id="nav-auth-slot">
+        {% if state.isRegistered and state.user %}
+          <a href="{{ url_for('pages.dashboard_page') }}" class="cp-user-pill">
+            <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span class="cp-user-pill-name">{{ state.user.name }}</span>
+          </a>
+        {% else %}
+          <button type="button" class="cp-save-pill" data-open-reg>
+            <span>SAVE PROGRESS</span>
+            <span class="cp-save-pill-dot" aria-hidden="true">
+              <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main style="flex:1; display:flex; flex-direction:column;">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if page != 'chat' %}
+  <footer class="cp-footer">
+    <div class="cp-container cp-footer-inner">
+      <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; justify-content:center;">
+        <span class="font-mono" style="font-weight:700; color:var(--text-primary);">CP/</span>
+        <span style="font-weight:600; color:var(--text-primary);">CareerPilot</span>
+        <span>·</span>
+        <span>India DPDP Act Compliant</span>
+      </div>
+      <div class="cp-footer-links">
+        <a href="{{ url_for('pages.dashboard_page', tab='privacy') }}">PRIVACY &amp; CONSENT</a>
+        <a href="{{ url_for('pages.admin_page') }}">ADMIN &amp; TELEMETRY</a>
+      </div>
+    </div>
+  </footer>
+  {% endif %}
+
+  <!-- Resume Audit Modal -->
+  <dialog id="resume-dialog" class="cp-dialog" closedby="any" aria-labelledby="resume-dialog-title">
+    <div class="cp-dialog-head">
+      <div style="display:flex; align-items:center; gap:0.85rem;">
+        <div class="cp-dialog-icon-box" aria-hidden="true">
+          <svg class="cp-icon cp-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        </div>
+        <div>
+          <h3 id="resume-dialog-title" style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">Check Resume ATS Score</h3>
+          <p class="text-ink-subtle font-mono" style="font-size:11px; margin-top:0.2rem;">Deterministic 100-pt rubric · 3 Fixable Mistakes</p>
+        </div>
+      </div>
+      <button type="button" class="cp-icon-btn" data-close-dialog="resume-dialog" aria-label="Close modal">
+        <svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div style="background:color-mix(in oklab, var(--surface-subtle) 60%, transparent); border-bottom:1px solid var(--border-subtle); padding:0.65rem 1.35rem;">
+      <div class="cp-segmented-tabs" style="display:grid; grid-template-columns:1fr 1fr; width:100%;">
+        <button type="button" class="cp-seg-btn active" data-resume-tab="paste">Paste Resume Text</button>
+        <button type="button" class="cp-seg-btn" data-resume-tab="upload">Upload PDF / DOCX</button>
+      </div>
+    </div>
+
+    <div class="cp-dialog-body">
+      <div id="resume-modal-error" class="cp-badge cp-badge-fix hidden" style="width:100%; border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-family:var(--font-sans); font-size:12px;"></div>
+      <form id="resume-audit-form" style="display:flex; flex-direction:column; gap:0.95rem;">
+        <div id="resume-paste-pane" style="display:flex; flex-direction:column; gap:0.55rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <label for="resume-text-input" class="text-ink-muted" style="font-size:12px; font-weight:500;">Paste your resume text or bullets:</label>
+            <button type="button" id="insert-sample-resume-btn" class="font-mono" style="border:none; background:transparent; padding:0.2rem 0.4rem; font-size:11px; font-weight:600; color:var(--accent-brand-ink); text-decoration:underline; text-underline-offset:3px;">
+              Insert Sample Resume
+            </button>
+          </div>
+          <textarea id="resume-text-input" class="cp-textarea font-mono" rows="9" style="font-size:12px;" placeholder="Paste your education, skills, projects, and work experience here..." autofocus></textarea>
+        </div>
+
+        <div id="resume-upload-pane" class="hidden" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <label class="cp-dropzone">
+            <svg class="cp-icon cp-icon-lg text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--text-primary);" id="resume-file-label">Click to select PDF or DOCX file</div>
+            <div class="text-ink-subtle font-mono" style="font-size:11px;">Up to 5 MB max</div>
+            <input type="file" id="resume-file-input" accept=".pdf,.docx,.txt" class="hidden" />
+          </label>
+          <button type="button" id="load-sample-upload-btn" class="cp-pill-outline cp-btn-sm" style="width:100%;">
+            Load ready-made sample student resume
+          </button>
+        </div>
+
+        <button type="submit" id="resume-submit-btn" class="cp-pill-cta" style="width:100%;">
+          <span>Analyze ATS Score</span>
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 5-Minute Mock Interview Modal -->
+  <dialog id="interview-dialog" class="cp-dialog" closedby="any" aria-labelledby="interview-dialog-title">
+    <div class="cp-dialog-head">
+      <div style="display:flex; align-items:center; gap:0.85rem;">
+        <div class="cp-dialog-icon-box" aria-hidden="true">
+          <svg class="cp-icon cp-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>
+        </div>
+        <div>
+          <h3 id="interview-dialog-title" style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">5-Min Mock Interview Practice</h3>
+          <p class="text-ink-subtle font-mono" style="font-size:11px; margin-top:0.2rem;">Supportive &amp; constructive · College fresher rubric</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.55rem;">
+        <span id="interview-timer" class="cp-badge font-mono tabular-nums" style="padding:0.35rem 0.65rem; font-size:12px;">05:00</span>
+        <button type="button" class="cp-icon-btn" data-close-dialog="interview-dialog" aria-label="Close modal">
+          <svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="cp-dialog-body" id="interview-dialog-body"></div>
+  </dialog>
+
+  <!-- Registration / Auth Modal -->
+  <dialog id="reg-dialog" class="cp-dialog cp-dialog-md" closedby="any" aria-labelledby="reg-dialog-title">
+    <div class="cp-dialog-head" style="flex-direction:column; gap:0.9rem;">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; width:100%; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.85rem;">
+          <div class="cp-dialog-icon-box" aria-hidden="true">
+            <svg class="cp-icon cp-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h3 id="reg-dialog-title" style="font-size:1.02rem; font-weight:600; color:var(--text-primary);">Save Progress &amp; Unlock Features</h3>
+            <p class="text-ink-subtle font-mono" style="font-size:11px; margin-top:0.15rem;">Zero spam · Takes 15 seconds · 100% Free</p>
+          </div>
+        </div>
+        <button type="button" class="cp-icon-btn" data-close-dialog="reg-dialog" aria-label="Close modal">
+          <svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.35rem; font-size:12px; color:var(--text-secondary);">
+        <li style="display:flex; align-items:center; gap:0.45rem;">
+          <svg class="cp-icon cp-icon-xs text-pass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Full 90-Day (12-Week) Personalised Roadmap</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:0.45rem;">
+          <svg class="cp-icon cp-icon-xs text-pass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Unlock ATS Mistakes #2 &amp; #3 with Before/After diffs</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:0.45rem;">
+          <svg class="cp-icon cp-icon-xs text-pass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>5-Minute Mock Interview with full scoring report</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="cp-dialog-body" style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="cp-segmented-tabs" style="display:grid; grid-template-columns:repeat(3, 1fr); width:100%;">
+        <button type="button" class="cp-seg-btn active" data-auth-tab="phone">Phone OTP</button>
+        <button type="button" class="cp-seg-btn" data-auth-tab="google">Google</button>
+        <button type="button" class="cp-seg-btn" data-auth-tab="magic_link">Magic Link</button>
+      </div>
+
+      <div id="reg-error" class="cp-badge cp-badge-fix hidden" style="width:100%; border-radius:8px; padding:0.6rem 0.8rem; font-family:var(--font-sans); font-size:12px;"></div>
+
+      <div id="auth-pane-phone" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <form id="phone-otp-send-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <label for="reg-phone-input" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Mobile Number (India +91)</label>
+          <div class="cp-input-icon-wrap">
+            <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <input id="reg-phone-input" type="tel" class="cp-input font-mono" placeholder="+91 98765 43210" required autofocus />
+          </div>
+          <button type="submit" class="cp-pill-cta" style="width:100%;">Send Verification OTP</button>
+        </form>
+        <form id="phone-otp-verify-form" class="hidden" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="cp-badge cp-badge-pass" style="border-radius:8px; padding:0.55rem 0.75rem; font-size:12px;">
+            Demo OTP generated: <strong class="font-mono">7890</strong>
+          </div>
+          <label for="reg-otp-input" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Enter 4-digit OTP code</label>
+          <input id="reg-otp-input" type="text" maxlength="6" class="cp-input font-mono" style="text-align:center; letter-spacing:0.3em; font-size:1.1rem;" placeholder="7890" required />
+          <button type="submit" class="cp-pill-cta" style="width:100%;">Confirm &amp; Unlock Features</button>
+          <button type="button" id="otp-change-number-btn" class="font-mono" style="border:none; background:transparent; font-size:11px; color:var(--text-muted); text-align:center; padding:0.2rem;">
+            ← Change number
+          </button>
+        </form>
+      </div>
+
+      <div id="auth-pane-google" class="hidden" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <p class="text-ink-muted" style="font-size:0.85rem; line-height:1.55;">
+          Sign in with your Google account. Your guest profile and messages will migrate automatically.
+        </p>
+        <button type="button" id="google-oauth-btn" class="cp-pill-outline" style="width:100%;">
+          <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+
+      <div id="auth-pane-magic" class="hidden" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <form id="magic-link-send-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <label for="reg-email-input" style="font-size:12px; font-weight:600; color:var(--text-secondary);">College / Personal Email</label>
+          <div class="cp-input-icon-wrap">
+            <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+            <input id="reg-email-input" type="email" class="cp-input" placeholder="student@college.edu" required />
+          </div>
+          <button type="submit" class="cp-pill-cta" style="width:100%;">Send Magic Link</button>
+        </form>
+        <div id="magic-link-verify-box" class="hidden" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="cp-badge cp-badge-pass" style="border-radius:8px; padding:0.65rem 0.85rem; width:100%; justify-content:center;" id="magic-link-msg">Magic Link Sent</div>
+          <button type="button" id="magic-link-verify-btn" class="cp-pill-brand" style="width:100%;">Complete Sign-In</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-subtle); padding-top:0.85rem;">
+        <button type="button" id="instant-demo-verify-btn" class="cp-pill-outline cp-btn-sm" style="width:100%;">
+          1-Click Instant Demo Verification
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Gemini API Key Settings Modal -->
+  <dialog id="gemini-dialog" class="cp-dialog cp-dialog-md" closedby="any" aria-labelledby="gemini-dialog-title">
+    <div class="cp-dialog-head">
+      <div style="display:flex; align-items:center; gap:0.85rem;">
+        <div class="cp-dialog-icon-box" aria-hidden="true">
+          <svg class="cp-icon cp-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        </div>
+        <div>
+          <h3 id="gemini-dialog-title" style="font-size:1.02rem; font-weight:600; color:var(--text-primary);">Configure Gemini AI</h3>
+          <p class="text-ink-subtle font-mono" style="font-size:11px; margin-top:0.15rem;">Stored locally in SQLite · Never sent back to browser</p>
+        </div>
+      </div>
+      <button type="button" class="cp-icon-btn" data-close-dialog="gemini-dialog" aria-label="Close modal">
+        <svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="cp-dialog-body" style="display:flex; flex-direction:column; gap:0.9rem;">
+      <div id="gemini-current-status" class="cp-badge font-mono" style="border-radius:8px; padding:0.55rem 0.75rem; font-size:11px; justify-content:flex-start;">
+        Status: Mock Fallback
+      </div>
+      <div id="gemini-modal-feedback" class="cp-badge hidden" style="width:100%; border-radius:8px; padding:0.6rem 0.8rem; font-family:var(--font-sans); font-size:12px;"></div>
+
+      <form id="gemini-settings-form" style="display:flex; flex-direction:column; gap:0.8rem;">
+        <div style="display:flex; flex-direction:column; gap:0.35rem;">
+          <label for="gemini-key-input" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Gemini API Key</label>
+          <input id="gemini-key-input" type="password" class="cp-input font-mono" placeholder="AIza... or AQ...." autocomplete="off" required />
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.35rem;">
+          <label for="gemini-model-select" style="font-size:12px; font-weight:600; color:var(--text-secondary);">Model</label>
+          <select id="gemini-model-select" class="cp-input">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lowest Token Usage · Fast)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback)</option>
+          </select>
+        </div>
+
+        <button type="submit" id="gemini-save-btn" class="cp-pill-cta" style="width:100%;">
+          Verify &amp; Save Key
+        </button>
+      </form>
+
+      <div style="border-top:1px solid var(--border-subtle); padding-top:0.75rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <span class="text-ink-subtle font-mono" style="font-size:11px;">Or set GEMINI_API_KEY in .env</span>
+        <button type="button" id="gemini-clear-btn" class="cp-pill-outline cp-btn-sm">
+          Clear Saved Key
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    window.__CAREERPILOT_INITIAL_STATE__ = {{ state | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block title %}My Space — CareerPilot{% endblock %}
+
+{% block content %}
+<div class="cp-container cp-page-stack">
+  <!-- Dossier Banner Card -->
+  <section class="cp-dossier-banner">
+    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+      <div class="cp-section-eyebrow" style="margin-bottom:0;">
+        <span class="cp-cta-dot" aria-hidden="true"></span>
+        <span>MY SPACE · CAREER COMMAND</span>
+      </div>
+      <h1 class="cp-dossier-h1">
+        {% if state.profile %}
+          {{ state.profile.branch }} STUDENT <span class="text-brand-ink">CAREER DOSSIER</span>
+        {% else %}
+          YOUR <span class="text-brand-ink">CAREER DOSSIER</span>
+        {% endif %}
+      </h1>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+        <span class="cp-meta-chip">
+          <svg class="cp-icon cp-icon-xs text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>Target: {{ state.profile.targetRole if state.profile else "Software Developer" }}</span>
+        </span>
+        <span class="cp-meta-chip">
+          <span>Year: {{ state.profile.year if state.profile else "3rd" }}</span>
+        </span>
+        <span class="cp-meta-chip {% if state.isRegistered %}text-pass{% endif %}" style="{% if state.isRegistered %}border-color:var(--status-pass-border); background:var(--status-pass-bg);{% endif %}">
+          <span>Mode: {{ "Verified" if state.isRegistered else "Guest (Local)" }}</span>
+        </span>
+      </div>
+    </div>
+
+    <a href="{{ url_for('pages.chat_page') }}" class="cp-pill-cta">
+      <span>OPEN CO-PILOT CHAT</span>
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </section>
+
+  <!-- Horizontal Tab Bar -->
+  <div class="cp-underline-tabs" id="dashboard-tabs" role="tablist">
+    <button type="button" class="cp-utab-btn active" data-dash-tab="overview">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="cp-utab-btn" data-dash-tab="resume">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+      <span>Resume Trend</span>
+      {% if state.resumeHistory | length > 0 %}
+        <span class="cp-utab-count tabular-nums">{{ state.resumeHistory | length }}</span>
+      {% endif %}
+    </button>
+    <button type="button" class="cp-utab-btn" data-dash-tab="roadmap">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>
+      <span>90-Day Roadmap</span>
+      {% if state.roadmap %}
+        <span class="cp-utab-count tabular-nums">12</span>
+      {% endif %}
+    </button>
+    <button type="button" class="cp-utab-btn" data-dash-tab="jobs">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></svg>
+      <span>Saved Jobs</span>
+      {% if state.savedJobs | length > 0 %}
+        <span class="cp-utab-count tabular-nums">{{ state.savedJobs | length }}</span>
+      {% endif %}
+    </button>
+    <button type="button" class="cp-utab-btn" data-dash-tab="interviews">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>
+      <span>Mock Interviews</span>
+      {% if state.interviewHistory | length > 0 %}
+        <span class="cp-utab-count tabular-nums">{{ state.interviewHistory | length }}</span>
+      {% endif %}
+    </button>
+    <button type="button" class="cp-utab-btn" data-dash-tab="privacy">
+      <svg class="cp-icon cp-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Privacy &amp; DPDP</span>
+    </button>
+  </div>
+
+  <!-- Tab 1: Overview -->
+  <section id="dash-pane-overview" style="display:flex; flex-direction:column; gap:1.75rem;">
+    <div class="cp-grid-3">
+      {% set latest_score = state.resumeHistory[0].score if state.resumeHistory else None %}
+      <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.1rem; {% if latest_score and latest_score >= 75 %}border-color:var(--status-pass-border);{% endif %}">
+        <div>
+          <div class="font-mono text-ink-subtle" style="font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;">LATEST ATS SCORE</div>
+          <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2.6rem; line-height:1.1; margin-top:0.45rem; color:var(--text-primary);">
+            {{ latest_score if latest_score is not none else "—" }}
+            <span class="font-mono text-ink-subtle" style="font-size:0.9rem;">/ 100</span>
+          </div>
+          <p class="text-ink-muted" style="font-size:0.84rem; margin-top:0.4rem;">
+            {% if state.resumeHistory %}
+              {{ state.resumeHistory | length }} audit(s) recorded in this session.
+            {% else %}
+              Deterministic rubric · Zero keyword guesswork.
+            {% endif %}
+          </p>
+        </div>
+        <a href="{{ url_for('pages.chat_page', intent='resume_check') }}" class="cp-pill-outline cp-btn-sm" style="width:100%;">
+          {{ "Re-Audit Resume" if state.resumeHistory else "Audit Resume Free" }}
+        </a>
+      </div>
+
+      <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.1rem;">
+        <div>
+          <div class="font-mono text-ink-subtle" style="font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;">ROADMAP SEQUENCE</div>
+          <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2.6rem; line-height:1.1; margin-top:0.45rem; color:var(--text-primary);">
+            {{ "12 Wks" if state.roadmap else "Pending" }}
+          </div>
+          <p class="text-ink-muted" style="font-size:0.84rem; margin-top:0.4rem;">
+            {% if state.roadmap %}
+              Grounded with vetted free tutorials.
+            {% else %}
+              12-week skill sequence tailored to your target role.
+            {% endif %}
+          </p>
+        </div>
+        <a href="{{ url_for('pages.chat_page', intent='roadmap') }}" class="cp-pill-outline cp-btn-sm" style="width:100%;">
+          {{ "Explore Weeks 1–12" if state.roadmap else "Build Custom Roadmap" }}
+        </a>
+      </div>
+
+      <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.1rem;">
+        <div>
+          <div class="font-mono text-ink-subtle" style="font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;">INTERVIEW RATING</div>
+          <div class="tabular-nums" style="font-family:var(--font-poster); font-size:2.6rem; line-height:1.1; margin-top:0.45rem; color:var(--text-primary);">
+            {{ state.interviewHistory[0].overallScore if state.interviewHistory else "—" }}
+            <span class="font-mono text-ink-subtle" style="font-size:0.9rem;">/ 10</span>
+          </div>
+          <p class="text-ink-muted" style="font-size:0.84rem; margin-top:0.4rem;">
+            {% if state.interviewHistory %}
+              {{ state.interviewHistory | length }} 5-minute drill(s) completed.
+            {% else %}
+              Practice fresher-tuned technical rounds.
+            {% endif %}
+          </p>
+        </div>
+        <a href="{{ url_for('pages.chat_page', intent='mock_interview') }}" class="cp-pill-outline cp-btn-sm" style="width:100%;">
+          Start 5-Min Practice
+        </a>
+      </div>
+    </div>
+
+    <div class="cp-grid-2-asym">
+      <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.15rem;">
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <h2 class="font-display" style="font-size:1.35rem; font-weight:500;">Next Milestone Focus</h2>
+            <span class="cp-badge cp-badge-pass">Phase 1: Foundation</span>
+          </div>
+          <h3 style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">
+            Rewrite resume bullets with quantifiable outcomes
+          </h3>
+          <p class="text-ink-muted" style="font-size:0.875rem; line-height:1.6;">
+            Our deterministic audit identifies weak verbs and missing metrics, generating calibrated impact rewrites.
+          </p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border-subtle);">
+          <span class="font-mono text-ink-subtle" style="font-size:11px;">Est. time: 10 mins</span>
+          <a href="{{ url_for('pages.chat_page', intent='resume_check') }}" class="cp-pill-brand cp-btn-sm">Open Fixes in Chat</a>
+        </div>
+      </div>
+
+      <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1.15rem;">
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          <h2 class="font-display" style="font-size:1.35rem; font-weight:500;">Curated Openings</h2>
+          <p class="text-ink-muted" style="font-size:0.84rem;">
+            Verified scam-free fresher roles matched to your profile.
+          </p>
+          {% set top_job = state.savedJobs[0] if state.savedJobs else None %}
+          <div class="cp-subcard" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+            <div>
+              <div style="font-weight:600; font-size:0.9rem; color:var(--text-primary);">
+                {{ top_job.title if top_job else "Junior Frontend Developer" }}
+              </div>
+              <div class="font-mono text-ink-muted" style="font-size:11px; margin-top:0.2rem;">
+                {% if top_job %}
+                  {{ top_job.location }} · {{ top_job.salaryRange }}
+                {% else %}
+                  Remote / Bangalore · ₹4.5–7 LPA
+                {% endif %}
+              </div>
+            </div>
+            <span class="cp-badge cp-badge-pass tabular-nums">
+              {{ (top_job.matchPercent ~ "% Match") if top_job else "92% Match" }}
+            </span>
+          </div>
+        </div>
+        <a href="{{ url_for('pages.chat_page', intent='jobs') }}" class="cp-pill-outline cp-btn-sm" style="width:100%;">
+          Browse Matching Jobs
+        </a>
+      </div>
+    </div>
+
+    {% include "components/advisory_block.html" %}
+  </section>
+
+  <!-- Tab 2: Resume Trend -->
+  <section id="dash-pane-resume" class="hidden" style="display:flex; flex-direction:column; gap:1.15rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">Resume Audit History</h2>
+      <a href="{{ url_for('pages.chat_page', intent='resume_check') }}" class="cp-pill-cta cp-btn-sm">New Resume Audit</a>
+    </div>
+    {% if not state.resumeHistory %}
+      <div class="cp-empty-dashed">
+        <div style="font-weight:600; font-size:1.05rem;">No resumes audited yet</div>
+        <p class="text-ink-muted" style="font-size:0.88rem; max-width:28rem;">
+          Upload your PDF or paste resume text in Co-Pilot chat to view your 100-point breakdown.
+        </p>
+        <a href="{{ url_for('pages.chat_page', intent='resume_check') }}" class="cp-pill-brand cp-btn-sm">Run Free Audit</a>
+      </div>
+    {% else %}
+      {% for res in state.resumeHistory %}
+        <div class="cp-card" style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+            <div style="max-width:44rem;">
+              <div class="font-mono text-ink-subtle" style="font-size:11px; text-transform:uppercase;">Audit #{{ loop.revindex }} · {{ res.targetRole }}</div>
+              <p class="text-ink-muted" style="font-size:0.88rem; margin-top:0.35rem;">{{ res.verdict }}</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.85rem;">
+              <div style="text-align:right;">
+                <div class="tabular-nums text-brand-ink" style="font-family:var(--font-poster); font-size:2rem; line-height:1;">{{ res.score }}</div>
+                <div class="font-mono text-ink-subtle" style="font-size:10px;">/ 100 ATS</div>
+              </div>
+              <button type="button" class="cp-pill-outline cp-btn-sm dash-toggle-fixes" data-target="audit-fixes-{{ loop.index }}">View Fixes</button>
+            </div>
+          </div>
+
+          <div id="audit-fixes-{{ loop.index }}" class="hidden" style="border-top:1px solid var(--border-subtle); padding-top:1rem; display:flex; flex-direction:column; gap:0.75rem;">
+            {% for m in res.mistakes %}
+              <div class="cp-subcard" style="display:flex; flex-direction:column; gap:0.45rem;">
+                <div style="font-weight:600; font-size:0.9rem;">#{{ m.id }} · {{ m.title }}</div>
+                {% if m.isLocked %}
+                  <div class="font-mono text-ink-muted" style="font-size:12px;">Locked in guest preview — save progress to unlock exact Before/After rewrites.</div>
+                {% else %}
+                  <div class="text-ink-muted" style="font-size:0.82rem;">{{ m.howToFix }}</div>
+                  <div class="cp-diff-line-bad">- {{ m.beforeExample }}</div>
+                  <div class="cp-diff-line-good">+ {{ m.afterExample }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+  <!-- Tab 3: 90-Day Roadmap -->
+  <section id="dash-pane-roadmap" class="hidden" style="display:flex; flex-direction:column; gap:1.15rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">90-Day Roadmap</h2>
+      <a href="{{ url_for('pages.chat_page', intent='roadmap') }}" class="cp-pill-brand cp-btn-sm">Regenerate Roadmap</a>
+    </div>
+    {% if not state.roadmap %}
+      <div class="cp-empty-dashed">
+        <div style="font-weight:600; font-size:1.05rem;">No 90-Day Roadmap yet</div>
+        <p class="text-ink-muted" style="font-size:0.88rem; max-width:28rem;">
+          Tell your Co-Pilot your target role to build a 12-week sequence.
+        </p>
+        <a href="{{ url_for('pages.chat_page', intent='roadmap') }}" class="cp-pill-cta cp-btn-sm">Generate 90-Day Roadmap</a>
+      </div>
+    {% else %}
+      <div class="cp-grid-2">
+        {% for wk in state.roadmap.weeks %}
+          <div class="cp-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+            <div style="display:flex; flex-direction:column; gap:0.55rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <span class="font-mono text-ink-subtle" style="font-size:11px; text-transform:uppercase;">Week {{ wk.weekNumber }} · {{ wk.phase }}</span>
+                {% if wk.isLocked %}
+                  <span class="cp-badge cp-badge-warn">Locked</span>
+                {% elif wk.weekNumber <= 2 %}
+                  <span class="cp-badge cp-badge-pass">Free Preview</span>
+                {% else %}
+                  <span class="cp-badge cp-badge-pass">Registered</span>
+                {% endif %}
+              </div>
+              <h3 style="font-size:1rem; font-weight:600;">{{ wk.title }}</h3>
+              <p class="text-ink-muted" style="font-size:0.84rem; line-height:1.5;">{{ wk.description }}</p>
+
+              {% if not wk.isLocked %}
+                <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.25rem;">
+                  {% for task in wk.tasks %}
+                    <label style="display:flex; align-items:center; gap:0.6rem; font-size:0.82rem; cursor:pointer; padding:0.35rem 0.5rem; border-radius:6px; background:var(--surface-base);">
+                      <input type="checkbox" class="dash-task-checkbox" data-week="{{ wk.weekNumber }}" data-task="{{ task.id }}" {% if task.completed %}checked{% endif %} style="accent-color:var(--accent-brand);" />
+                      <span style="{% if task.completed %}text-decoration:line-through; opacity:0.6;{% endif %}">{{ task.title }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            {% if not wk.isLocked %}
+              <a href="{{ wk.resourceUrl }}" target="_blank" rel="noopener noreferrer" class="font-mono text-brand-ink" style="font-size:11px; font-weight:600; display:inline-flex; align-items:center; gap:0.35rem;">
+                <span>Vetted Guide: {{ wk.resourceTitle }}</span>
+                <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </a>
+            {% else %}
+              <button type="button" class="cp-pill-outline cp-btn-sm" data-open-reg>Unlock Week {{ wk.weekNumber }}</button>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Tab 4: Saved Jobs -->
+  <section id="dash-pane-jobs" class="hidden" style="display:flex; flex-direction:column; gap:1.15rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">Saved Roles</h2>
+      <a href="{{ url_for('pages.chat_page', intent='jobs') }}" class="cp-pill-brand cp-btn-sm">Browse Fresher Matches</a>
+    </div>
+    {% if not state.savedJobs %}
+      <div class="cp-empty-dashed">
+        <div style="font-weight:600; font-size:1.05rem;">No Saved Jobs</div>
+        <p class="text-ink-muted" style="font-size:0.88rem; max-width:28rem;">
+          Bookmark verified jobs in your chat session to review and apply anytime.
+        </p>
+        <a href="{{ url_for('pages.chat_page', intent='jobs') }}" class="cp-pill-cta cp-btn-sm">Browse Fresher Matches</a>
+      </div>
+    {% else %}
+      {% for job in state.savedJobs %}
+        <div class="cp-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+          <div>
+            <span class="cp-badge cp-badge-pass" style="margin-bottom:0.45rem;">Verified · {{ job.location }}</span>
+            <h3 style="font-size:1.05rem; font-weight:600;">{{ job.title }}</h3>
+            <p class="font-mono text-ink-muted" style="font-size:12px; margin-top:0.2rem;">{{ job.company }} · {{ job.salaryRange }}</p>
+          </div>
+          <a href="{{ job.applyUrl }}" target="_blank" rel="noopener noreferrer" class="cp-pill-brand cp-btn-sm">
+            <span>Apply</span>
+            <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+  <!-- Tab 5: Mock Interviews -->
+  <section id="dash-pane-interviews" class="hidden" style="display:flex; flex-direction:column; gap:1.15rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">Mock Interview Practice History</h2>
+      <button type="button" class="cp-pill-cta cp-btn-sm" id="dash-start-interview-btn">Start 5-Min Mock Interview</button>
+    </div>
+    {% if not state.interviewHistory %}
+      <div class="cp-empty-dashed">
+        <div style="font-weight:600; font-size:1.05rem;">No Mock Interviews Completed</div>
+        <p class="text-ink-muted" style="font-size:0.88rem; max-width:28rem;">
+          Complete a 5-minute voice or text evaluation to track your 4-pillar score history.
+        </p>
+        <button type="button" class="cp-pill-brand cp-btn-sm" id="dash-empty-interview-btn">Start 5-Min Mock Interview</button>
+      </div>
+    {% else %}
+      {% for rep in state.interviewHistory %}
+        <div class="cp-card" style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+            <div>
+              <div class="font-mono text-ink-subtle" style="font-size:11px; text-transform:uppercase;">Session #{{ loop.revindex }} · 5-Min Mock Interview</div>
+              <p class="text-ink-muted" style="font-size:0.86rem; margin-top:0.35rem;">
+                <strong>Strength:</strong> {{ rep.strengths[0] if rep.strengths else "Clear technical framing." }}
+              </p>
+              <p class="text-ink-subtle" style="font-size:0.82rem; margin-top:0.2rem;">
+                <strong>Polish:</strong> {{ rep.improvements[0] if rep.improvements else "Include quantified impact." }}
+              </p>
+            </div>
+            <div style="border-left:1px solid var(--border-subtle); padding-left:1.25rem; text-align:right;">
+              <div class="tabular-nums text-brand-ink" style="font-family:var(--font-poster); font-size:2rem; line-height:1;">{{ rep.overallScore }}</div>
+              <div class="font-mono text-ink-subtle" style="font-size:10px;">/ 10 Rating</div>
+            </div>
+          </div>
+
+          <div class="cp-grid-4">
+            <div class="cp-subcard" style="text-align:center;"><div class="font-mono text-ink-subtle" style="font-size:10px;">ACCURACY</div><strong class="tabular-nums">{{ rep.contentAccuracyScore }}/10</strong></div>
+            <div class="cp-subcard" style="text-align:center;"><div class="font-mono text-ink-subtle" style="font-size:10px;">CLARITY</div><strong class="tabular-nums">{{ rep.clarityScore }}/10</strong></div>
+            <div class="cp-subcard" style="text-align:center;"><div class="font-mono text-ink-subtle" style="font-size:10px;">CONFIDENCE</div><strong class="tabular-nums">{{ rep.confidenceScore }}/10</strong></div>
+            <div class="cp-subcard" style="text-align:center;"><div class="font-mono text-ink-subtle" style="font-size:10px;">COMMUNICATION</div><strong class="tabular-nums">{{ rep.communicationScore }}/10</strong></div>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+  <!-- Tab 6: Privacy & DPDP -->
+  <section id="dash-pane-privacy" class="hidden" style="display:flex; flex-direction:column; gap:1.35rem; max-width:42rem;">
+    <div>
+      <h2 class="font-display" style="font-size:1.5rem; font-weight:500;">Privacy &amp; Consent Controls</h2>
+      <p class="text-ink-muted" style="font-size:0.88rem; margin-top:0.35rem;">
+        Compliant with India's Digital Personal Data Protection (DPDP) Act. You maintain full ownership of your records.
+      </p>
+    </div>
+
+    <div class="cp-card" style="display:flex; flex-direction:column; gap:1.25rem;">
+      <label style="display:flex; justify-content:space-between; align-items:center; gap:1rem; cursor:pointer;">
+        <span>
+          <strong style="display:block; font-size:0.92rem;">Essential Career Guidance Processing</strong>
+          <span class="text-ink-muted" style="font-size:0.82rem;">Required to compute ATS scores and generate 90-day roadmaps.</span>
+        </span>
+        <input type="checkbox" id="consent-data-processing" {% if state.consents.dataProcessing %}checked{% endif %} style="width:16px; height:16px; accent-color:var(--accent-brand);" />
+      </label>
+
+      <label style="display:flex; justify-content:space-between; align-items:center; gap:1rem; cursor:pointer; padding-top:1rem; border-top:1px solid var(--border-subtle);">
+        <span>
+          <strong style="display:block; font-size:0.92rem;">WhatsApp &amp; Email Career Alerts</strong>
+          <span class="text-ink-muted" style="font-size:0.82rem;">Weekly milestone notifications and verified placement openings.</span>
+        </span>
+        <input type="checkbox" id="consent-whatsapp" {% if state.consents.whatsappUpdates %}checked{% endif %} style="width:16px; height:16px; accent-color:var(--accent-brand);" />
+      </label>
+
+      <label style="display:flex; justify-content:space-between; align-items:center; gap:1rem; cursor:pointer; padding-top:1rem; border-top:1px solid var(--border-subtle);">
+        <span>
+          <strong style="display:block; font-size:0.92rem;">Model Training Opt-In (Off by default)</strong>
+          <span class="text-ink-muted" style="font-size:0.82rem;">Permit anonymized resume patterns to improve placement models.</span>
+        </span>
+        <input type="checkbox" id="consent-model-training" {% if state.consents.modelTraining %}checked{% endif %} style="width:16px; height:16px; accent-color:var(--accent-brand);" />
+      </label>
+    </div>
+
+    <div class="cp-card" style="display:flex; flex-direction:column; gap:1rem;">
+      <h3 style="font-size:1rem; font-weight:600;">Data Rights &amp; Portability</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <a href="/api/dashboard/export" class="cp-pill-outline cp-btn-sm">Export Complete Data (JSON)</a>
+        <button type="button" id="dpdp-delete-btn" class="cp-btn-danger-pill">
+          <svg class="cp-icon cp-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Request Account &amp; Data Deletion</span>
+        </button>
+      </div>
+      <p id="dpdp-status-msg" class="text-warn" style="font-size:0.84rem;">
+        {% if state.deletionRequestedAt %}Deletion request queued at {{ state.deletionRequestedAt }}. Your session records will be purged within 30 days per retention policy.{% endif %}
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}
