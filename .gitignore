@@ -11,6 +11,7 @@ build/
 .venv/
 venv/
 env/
+ppt/
 
 # Flask runtime & local database / uploads
 instance/

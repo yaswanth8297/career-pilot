@@ -3,7 +3,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "excludeFiles": "{tests/**,**/*.pptx,instance/**}"
+      "excludeFiles": "{tests/**,**/*.pptx,CareerPilot_Presentation.html,instance/**}"
     }
   }
 }
