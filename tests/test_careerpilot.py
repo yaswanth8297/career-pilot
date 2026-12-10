@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 
+# pyrefly: ignore[missing-import]
 import pytest
 
 from app import create_app
